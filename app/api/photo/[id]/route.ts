@@ -12,11 +12,11 @@ function sniff(b: Uint8Array): string | null {
   if (h(0) === 0x77 && h(1) === 0x4f && h(2) === 0x46 && h(3) === 0x46) return "font/woff"; // wOFF
   if (h(0) === 0x4f && h(1) === 0x54 && h(2) === 0x54 && h(3) === 0x4f) return "font/otf"; // OTTO
   if ((h(0) === 0x00 && h(1) === 0x01 && h(2) === 0x00 && h(3) === 0x00) || (h(0) === 0x74 && h(1) === 0x72 && h(2) === 0x75 && h(3) === 0x65)) return "font/ttf";
-  if (h(4) === 0x66 && h(5) === 0x74 && h(6) === 0x79 && h(7) === 0x70) return "audio/mp4";
+  if (h(4) === 0x66 && h(5) === 0x74 && h(6) === 0x79 && h(7) === 0x70) return h(8) === 0x4d && h(9) === 0x34 && h(10) === 0x41 ? "audio/mp4" : "video/mp4"; // "M4A" = a song
   return null;
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!ID.test(id)) return new Response("Not found", { status: 404 });
   const upstream = await fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download`, { redirect: "follow" });
@@ -24,9 +24,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const buf = new Uint8Array(await upstream.arrayBuffer());
   const type = sniff(buf);
   if (!type) return new Response("Unsupported file", { status: 415 }); // never serve HTML/other content from Drive
-  return new Response(buf, {
+  // iPhones play video (and songs) only from a server that can send a part of the file
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get("range") ?? "");
+  const from = range ? Number(range[1]) : 0, to = range?.[2] ? Math.min(Number(range[2]), buf.length - 1) : buf.length - 1;
+  if (range && (from >= buf.length || from > to)) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${buf.length}` } });
+  return new Response(range ? buf.slice(from, to + 1) : buf, {
+    status: range ? 206 : 200,
     headers: {
       "Content-Type": type,
+      "Accept-Ranges": "bytes",
+      ...(range ? { "Content-Range": `bytes ${from}-${to}/${buf.length}` } : {}),
       "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
     },

@@ -126,7 +126,7 @@ function writeContent(content) {
 /* ───────── photos ───────── */
 
 function upload(d) {
-  var allowed = ['image/jpeg', 'image/png', 'image/webp', 'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a',
+  var allowed = ['image/jpeg', 'image/png', 'image/webp', 'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'video/mp4',
     'font/ttf', 'font/otf', 'font/woff', 'font/woff2']; // fonts: dashboard → Fonts & Colors
   if (allowed.indexOf(d.mimeType) === -1) return { ok: false, error: 'File type not allowed' };
   var folderId = PropertiesService.getScriptProperties().getProperty('PHOTO_FOLDER_ID');

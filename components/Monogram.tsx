@@ -1,12 +1,8 @@
 "use client";
 import { useWedding } from "./WeddingProvider";
 
-// Renders /public/monogram/monogram-web.png as a CSS mask so it takes the surrounding text color.
-// `full`: the monogram as drawn (olive-green script) instead of one colour.
-export default function Monogram({ className = "", full = false }: { className?: string; full?: boolean }) {
+// The monogram (the pearl shell, made from public/monogram/monogram.png), always in its own colours. Sized by font-size: 1em high.
+export default function Monogram({ className = "" }: { className?: string }) {
   const wedding = useWedding();
-  const [a, b] = wedding.monogram;
-  if (full) return <img className={`monogram monogram-full ${className}`} src={wedding.monogramImage} alt={`${a}${b} monogram`} />;
-  const mask = `url("${wedding.monogramImage}")`;
-  return <span className={`monogram ${className}`} role="img" aria-label={`${a}${b} monogram`} style={{ WebkitMaskImage: mask, maskImage: mask }} />;
+  return <img className={`monogram ${className}`} src={wedding.monogramImage} alt={`${wedding.monogram.join("")} monogram`} decoding="async" />;
 }

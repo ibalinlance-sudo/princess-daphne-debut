@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { useWedding } from "./WeddingProvider";
+import Words, { useSay } from "./Words";
 import Photo from "./Photo";
 import { IconChevron } from "./Icons";
 
@@ -49,6 +50,7 @@ export default function DressCode() {
     }, reduce ? 0 : 580); // after the panel has finished opening (.acc-panel transition)
   };
   const dc = wedding.dressCode;
+  const say = useSay();
   const groups = dc.showGroups === false ? [] : dc.groups.filter((g) => !g.hidden);
   const showMotif = dc.showMotif !== false && wedding.motif.length > 0;
 
@@ -58,8 +60,8 @@ export default function DressCode() {
         <div className="bg-photo"><Photo name="dresscode" alt="" /></div>
         <div className="shade" />
         <div className="inner reveal">
-          <p className="eyebrow">Dress Code</p>
-          <h2 className="title">What to <em>Wear</em></h2>
+          <Words k="dress.eyebrow" className="eyebrow" />
+          <Words as="h2" k="dress.title" className="title" />
           <div className="rule" />
           {dc.subtitle && <p className="dress-sub">{dc.subtitle}</p>}
         </div>
@@ -67,8 +69,8 @@ export default function DressCode() {
       <div className="section dress-body" style={{ paddingTop: 8 }}>
         {dc.showGuide !== false && dc.guideImage && (
           <figure className="dress-guide reveal d1">
-            <img src={dc.guideImage} alt="Guest attire guide in the wedding colors" loading="lazy" decoding="async" />
-            <figcaption>Attire Inspiration</figcaption>
+            <img src={dc.guideImage} alt="Guest attire guide in the motif colors" loading="lazy" decoding="async" />
+            <Words as="figcaption" k="dress.guide" />
           </figure>
         )}
         <div className="narrow">
@@ -120,14 +122,14 @@ export default function DressCode() {
                           )}
                           {(g.gentlemen || g.ladies) && (
                             <div className="attire">
-                              {g.gentlemen && <div className="attire-col"><h4>Gentlemen</h4><p>{highlightAttire(g.gentlemen)}</p></div>}
+                              {g.gentlemen && <div className="attire-col"><h4>{say("dress.men")}</h4><p>{highlightAttire(g.gentlemen)}</p></div>}
                               {g.gentlemen && g.ladies && <span className="attire-sep" aria-hidden />}
-                              {g.ladies && <div className="attire-col"><h4>Ladies</h4><p>{highlightAttire(g.ladies)}</p></div>}
+                              {g.ladies && <div className="attire-col"><h4>{say("dress.women")}</h4><p>{highlightAttire(g.ladies)}</p></div>}
                             </div>
                           )}
                           {g.colors.length > 0 && (
                             <div className="swatches">
-                              <small>Palette</small>
+                              <Words as="small" k="dress.palette" />
                               <span className="swatch-row">
                                 {g.colors.map((c, k) => <span key={c + k} className="swatch" style={{ background: c, ["--k" as string]: k }} title={c} />)}
                               </span>

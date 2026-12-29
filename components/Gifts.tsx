@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useWedding } from "./WeddingProvider";
+import Words, { useSay } from "./Words";
 import Monogram from "./Monogram";
 import { IconCopy, IconCheck } from "./Icons";
 import { useToast, copyText } from "./useToast";
@@ -8,6 +9,7 @@ import SectionDeco from "./SectionDeco";
 
 export default function Gifts() {
   const wedding = useWedding();
+  const say = useSay();
   const { intro, accounts } = wedding.gifts;
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(-1);
@@ -27,8 +29,8 @@ export default function Gifts() {
       <SectionDeco spots={["tr", "bl"]} frame={false} />
       <div className="container">
         <header className="reveal">
-          <p className="gifts-script">With Gratitude</p>
-          <h2 className="title">Gift Suggestion</h2>
+          <Words k="gifts.script" className="gifts-script" />
+          <Words as="h2" k="gifts.title" className="title" />
           <div className="rule" />
         </header>
         <p className="gifts-intro reveal d1">{intro}</p>
@@ -96,7 +98,7 @@ export default function Gifts() {
           })}
         </div>}
 
-        <p className="gifts-note reveal"><span aria-hidden /> Your presence is the greatest gift of all. <span aria-hidden /></p>
+        {say("gifts.note") && <p className="gifts-note reveal"><span aria-hidden /> {say("gifts.note")} <span aria-hidden /></p>}
       </div>
       {toast.node}
     </section>

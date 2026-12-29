@@ -89,7 +89,7 @@ export default function ThemeEditor({ theme, onChange, enabled, couple }: { them
           <p style={{ fontFamily: familyOf("script"), color: color("wine") }} className="db-tp-script">Save the Date</p>
           <p style={{ fontFamily: familyOf("display"), color: color("brown") }} className="db-tp-display">{couple}</p>
           <p style={{ fontFamily: familyOf("body"), color: color("ink-soft") }} className="db-tp-body">
-            Together with our families, we joyfully invite you to celebrate our wedding.
+            Together with our families, we joyfully invite you to celebrate her eighteenth birthday.
           </p>
           <span className="db-tp-rule" style={{ background: color("olive") }} />
           <span className="db-tp-btn" style={{ background: color("olive-dark"), fontFamily: familyOf("body") }}>RSVP</span>

@@ -1,5 +1,5 @@
 "use client";
-// Love story: a timeline of chapters (when · title · text · photo), edited in the dashboard's Love Story tab.
+// About the debutante: a timeline of chapters (when · title · text · photo), edited in the dashboard's About the Debutante tab.
 // Scroll animation: each chapter card swings in from its own side (left, then right…) every time it scrolls
 // into view. Only the card moves; its photo and words stay still inside it.
 import { useEffect, useRef, useState } from "react";
@@ -45,7 +45,7 @@ export default function LoveStory() {
   if (!chapters.length) return null;
 
   return (
-    <section id="love-story" className="section sec-cream grain story has-deco">
+    <section id="about-daphne" className="section sec-cream grain story has-deco">
       <SectionDeco spots={["tr", "bl", "ml"]} />
       <Bubbles variant="scatter" />
       <div className="container">

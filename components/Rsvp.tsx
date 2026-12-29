@@ -6,6 +6,8 @@ import { findInvite, type RsvpMode } from "@/lib/wedding";
 import type { FoundGuest } from "@/lib/guestList";
 import Photo from "./Photo";
 import Monogram from "./Monogram";
+import { callName } from "@/lib/words";
+import Words, { useSay } from "./Words";
 import { IconArrow } from "./Icons";
 import { EntourageTicket, firstName, GuestFinder, GuestTicket, PaxPicker, initials } from "./RsvpFinder";
 import { useVisualViewport } from "./useVisualViewport";
@@ -39,16 +41,16 @@ export default function Rsvp() {
       <div className="shade" />
       <div className="rsvp-panel reveal">
         <Monogram />
-        <p className="rsvp-script">Will you join us?</p>
-        <h2 className="rsvp-title">RSVP</h2>
+        <Words k="rsvp.script" className="rsvp-script" />
+        <Words as="h2" k="rsvp.title" className="rsvp-title" />
         <div className="rsvp-deadline">
-          <span>Kindly reply by</span>
+          <Words as="span" k="rsvp.by" />
           <strong>{deadline}</strong>
           {daysLeft !== null && daysLeft >= 0 && <small>{daysLeft === 0 ? "Today is the last day" : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left to respond`}</small>}
         </div>
         <p className="rsvp-text">{message}</p>
         <button className="rsvp-btn" onClick={() => setOpen(true)}>
-          <span>Respond Now</span> <IconArrow />
+          <Words as="span" k="rsvp.button" /> <IconArrow />
         </button>
       </div>
 
@@ -63,6 +65,8 @@ export default function Rsvp() {
 
 function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadline: string; maxGuests: number; mode: RsvpMode; defaultName: string; onClose: () => void }) {
   const wedding = useWedding();
+  const say = useSay();
+  const her = callName(wedding);
   const search = mode === "search";
   const [status, setStatus] = useState<Status>("idle");
   const [name, setName] = useState(search ? "" : defaultName);
@@ -115,9 +119,9 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
 
   async function saveEntourage() {
     if (!picked || !ent) return;
-    if (msg.trim() && msg.trim().length < 3) return setErr("Please write a few more words for the couple.");
-    if (ent.status === "declined" && !msg.trim()) return setErr("Please write a short message for the couple.");
-    if (ent.status === "approved" && picked.pax <= 1 && !msg.trim()) return setErr("Write a message for the couple, then tap Send.");
+    if (msg.trim() && msg.trim().length < 3) return setErr(`Please write a few more words for ${her}.`);
+    if (ent.status === "declined" && !msg.trim()) return setErr(`Please write a short message for ${her}.`);
+    if (ent.status === "approved" && picked.pax <= 1 && !msg.trim()) return setErr(`Write a message for ${her}, then tap Send.`);
     const extra = ent.status === "approved" ? Math.max(0, Math.min(guests, picked.pax) - 1) : 0;
     const names = Array.from({ length: extra }, (_, i) => (companions[i] ?? "").trim());
     if (names.some((n) => n.length < 2)) return setErr(extra === 1 ? "Please enter the name of the person coming with you." : "Please enter the name of each person coming with you.");
@@ -147,7 +151,7 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
     if (!name.trim()) return setErr("Please enter your name.");
     if (!attending) return setErr("Please let us know if you can attend.");
     if ((attending === "yes" || phone.trim()) && !/^\+?[0-9][0-9 ()\-.]{6,19}$/.test(phone.trim())) return setErr("Please enter a valid phone number.");
-    if (msg.trim().length < 3) return setErr("Please leave a short message for the couple.");
+    if (msg.trim().length < 3) return setErr(`Please leave a short message for ${her}.`);
     setErr("");
     setStatus("sending");
     try {
@@ -173,9 +177,9 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
 
   const choices = (
     <fieldset className="rm-field">
-      <legend className="rm-label">Will you attend?</legend>
+      <legend className="rm-label">{say("form.ask")}</legend>
       <div className={`rm-choices ${search ? "rm-choices-big" : ""}`}>
-        {([["yes", "Joyfully accept", "I’ll be there"], ["no", "Regretfully decline", "I can’t make it"]] as const).map(([v, t, sub]) => (
+        {([["yes", say("form.yes"), "I’ll be there"], ["no", say("form.no"), "I can’t make it"]] as const).map(([v, t, sub]) => (
           <button key={v} type="button" className={`rm-choice rm-choice-${v} ${attending === v ? "on" : ""}`} aria-pressed={attending === v} onClick={() => answer(v)}>
             {search ? (
               <>
@@ -203,19 +207,19 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
     <>
       {attending === "yes" && seats > 1 && (
         <div className="rm-field rm-guests">
-          <span className="rm-label">{search ? "How many of you are coming?" : "Guests"} <em>(including you, up to {seats})</em></span>
+          <span className="rm-label">{search ? "How many of you are coming?" : say("form.guests")} <em>(including you, up to {seats})</em></span>
           <PaxPicker max={seats} value={Math.min(guests, seats)} onChange={setGuests} />
         </div>
       )}
       <label className="rm-field">
-        <span className="rm-label">Phone number {attending === "no" && <em>(optional)</em>}</span>
+        <span className="rm-label">{say("form.phone")} {attending === "no" && <em>(optional)</em>}</span>
         <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value.slice(0, 20))} autoComplete="tel" placeholder="e.g. 0917 123 4567" />
       </label>
       <label className="rm-field">
-        <span className="rm-label">{attending === "no" ? "A few words for the couple" : "A message for the couple"}</span>
+        <span className="rm-label">{attending === "no" ? say("form.messageNo") : say("form.message")}</span>
         <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={search ? 2 : 3} required
-          placeholder={attending === "no" ? "Send your love and best wishes…" : "Share a blessing, a memory or a few kind words…"} />
-        <small className="rm-hint rm-count"><span>Shared on our wishes wall</span><span>{msg.length}/{MAX_MSG}</span></small>
+          placeholder={attending === "no" ? "Send your love and best wishes…" : say("form.placeholder")} />
+        <small className="rm-hint rm-count"><span>{say("form.shared")}</span><span>{msg.length}/{MAX_MSG}</span></small>
       </label>
     </>
   );
@@ -234,11 +238,11 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
             <h3 className="rm-title">Thank you{name ? `, ${firstName(name)}` : ""}!</h3>
             <p className="rm-lead">
               {ent ? (ent.status === "approved"
-                ? `Your RSVP is updated: ${guests === 1 ? "1 seat" : `${guests} seats`} confirmed${guests > 1 && companions.length ? `, for you and ${companions.slice(0, guests - 1).map((n) => n.trim().split(/\s+/)[0]).join(", ").replace(/, ([^,]*)$/, " and $1")}` : ""}.${msg.trim() ? " Your message is on its way to the couple." : ""} We can’t wait to celebrate with you.`
-                : "Your message is on its way to the couple. Thank you for your love and kind words.")
+                ? `Your RSVP is updated: ${guests === 1 ? "1 seat" : `${guests} seats`} confirmed${guests > 1 && companions.length ? `, for you and ${companions.slice(0, guests - 1).map((n) => n.trim().split(/\s+/)[0]).join(", ").replace(/, ([^,]*)$/, " and $1")}` : ""}.${msg.trim() ? " Your message is on its way." : ""} We can’t wait to celebrate with you.`
+                : "Your message is on its way. Thank you for your love and kind words.")
               : attending === "yes"
-                ? search ? `${guests === 1 ? "Your seat is" : `${guests} seats are`} confirmed. We can’t wait to celebrate with you.` : "Your seat is saved. We can’t wait to celebrate with you."
-                : "You’ll be missed. Thank you for letting us know."}
+                ? search ? `${guests === 1 ? "Your seat is" : `${guests} seats are`} confirmed. We can’t wait to celebrate with you.` : say("form.doneYes")
+                : say("form.doneNo")}
             </p>
             {msg.trim() && <button className="rm-link" onClick={seeWishes}>See your wish on our wall →</button>}
             <button className="rm-submit" onClick={onClose}>Close</button>
@@ -247,8 +251,8 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
           <form onSubmit={submit} noValidate>
             <header className="rm-head">
               <Monogram />
-              <h3 id="rm-title" className="rm-title">Will you join us?</h3>
-              <p className="rm-eyebrow">Kindly reply by {deadline}</p>
+              <h3 id="rm-title" className="rm-title">{say("form.title")}</h3>
+              <p className="rm-eyebrow">{say("rsvp.by")} {deadline}</p>
               {search ? (
                 <ol className="rm-steps" aria-label="Steps">
                   {["Find your name", "Your answer", "Details"].map((t, i) => (
@@ -291,11 +295,11 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
                         )}
                         {entCanSave && (
                           <label className="rm-field">
-                            <span className="rm-label">A message for the couple {ent.status === "approved" && <em>(optional)</em>}</span>
+                            <span className="rm-label">{say("form.message")} {ent.status === "approved" && <em>(optional)</em>}</span>
                             <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={3}
-                              placeholder={ent.status === "declined" ? "Send your love and best wishes…" : "Share a blessing, a memory or a few kind words…"} />
+                              placeholder={ent.status === "declined" ? "Send your love and best wishes…" : say("form.placeholder")} />
                             <small className="rm-hint rm-count">
-                              <span>{hadMsg ? "A new message replaces the one you sent before" : "Shared on our wishes wall"}</span>
+                              <span>{hadMsg ? "A new message replaces the one you sent before" : say("form.shared")}</span>
                               <span>{msg.length}/{MAX_MSG}</span>
                             </small>
                           </label>
@@ -325,22 +329,22 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
               ) : (
                 <>
                   <label className="rm-field">
-                    <span className="rm-label">Full name</span>
+                    <span className="rm-label">{say("form.name")}</span>
                     <input ref={first} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="e.g. Juan Dela Cruz" maxLength={120} />
                   </label>
                   {choices}
                   {attending ? details : (
                     <label className="rm-field">
-                      <span className="rm-label">A message for the couple</span>
-                      <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={3} required placeholder="Share a blessing, a memory or a few kind words…" />
-                      <small className="rm-hint rm-count"><span>Shared on our wishes wall</span><span>{msg.length}/{MAX_MSG}</span></small>
+                      <span className="rm-label">{say("form.message")}</span>
+                      <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={3} required placeholder={say("form.placeholder")} />
+                      <small className="rm-hint rm-count"><span>{say("form.shared")}</span><span>{msg.length}/{MAX_MSG}</span></small>
                     </label>
                   )}
                 </>
               )}
 
               {err && <p className="rm-err" role="alert">{err}</p>}
-              {status === "error" && <p className="rm-err" role="alert">Something went wrong and your reply wasn&apos;t sent. Please try again, or message the couple directly.</p>}
+              {status === "error" && <p className="rm-err" role="alert">Something went wrong and your reply wasn&apos;t sent. Please try again, or message us directly.</p>}
             </div>
 
             {search && picked && !attending && !ent && (
@@ -359,7 +363,7 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
             {(!search || attending || entCanSave) && (
               <footer className="rm-foot">
                 <button className="rm-submit" disabled={status === "sending"}>
-                  {status === "sending" ? "Sending…" : !search ? "Send RSVP" : ent ? (ent.status === "approved" ? (picked && picked.pax > 1 ? "Save my RSVP" : "Send my message") : "Send my message") : attending === "yes" ? (guests > 1 ? `Confirm ${guests} seats` : "Confirm my seat") : "Send my regrets"}
+                  {status === "sending" ? "Sending…" : !search ? say("form.send") : ent ? (ent.status === "approved" ? (picked && picked.pax > 1 ? "Save my RSVP" : "Send my message") : "Send my message") : attending === "yes" ? (guests > 1 ? `Confirm ${guests} seats` : "Confirm my seat") : "Send my regrets"}
                 </button>
               </footer>
             )}

@@ -90,7 +90,7 @@ export default function BackgroundsEditor({ c, up, connected, onPhotos }: { c: W
                 <PhotoGrid label="Phone slideshow" items={c.photos.savedateSlides ?? []} enabled={connected} prefer="portrait"
                   onChange={(v) => up((d) => { d.photos.savedateSlides = v; })} hint="Phones turn through these photos. Remove them all to show only the phone photo above." />
               )}
-              {key === "venues" && <p className="db-hint">Shown behind “Order of the Day”.</p>}
+              {key === "venues" && <p className="db-hint">Shown behind the programme title.</p>}
               {key === "hero" && <p className="db-hint">This photo comes first. The rest of the slideshow is in <button type="button" className="db-linkbtn" onClick={onPhotos}>Photos &amp; Video</button>.</p>}
             </Card>
           )}

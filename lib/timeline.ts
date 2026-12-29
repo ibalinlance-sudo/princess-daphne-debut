@@ -5,11 +5,17 @@
 export const TIMELINE_ICONS = [
   "arrival", "guests-arrive", "entourage-call", "ceremony", "photos", "cocktail", "program",
   "entrance", "feast", "cake", "dance", "speeches", "sendoff",
+  "trident", "siren-light", "treasure", "venom", "gem", "shell",
 ] as const;
 export type TimelineIcon = (typeof TIMELINE_ICONS)[number];
 
 // first match wins, so the more specific words come first
 const RULES: [RegExp, TimelineIcon][] = [
+  [/trident|roses/, "trident"],
+  [/siren|candle/, "siren-light"],
+  [/treasure/, "treasure"],
+  [/venom|shots/, "venom"],
+  [/gem|bills/, "gem"],
   [/entourage|call\s*time|assembl/, "entourage-call"],
   [/send[\s-]*off|after[\s-]*party|exit|farewell|departure/, "sendoff"],
   [/cocktail|drinks|aperitif/, "cocktail"],

@@ -8,11 +8,11 @@ import { useEffect } from "react";
 // The photo banners of the hero and the Entourage get "sparkle": golden glints over the photo (more twinkling stars).
 // One canvas per area, drawn only while it is on screen; nothing runs for visitors who ask for reduced motion.
 
-// [rgb, weight] — on light paper: hibiscus pink, butter yellow, moss olive, a touch of peach and burgundy; on dark panels: butter golds and pink
-const LIGHT = [["236,129,149", 4], ["240,200,120", 4], ["137,140,39", 3], ["248,190,160", 2], ["122,26,53", 1]] as const;
-const DARK = [["252,222,162", 4], ["246,206,140", 4], ["240,160,175", 3], ["255,240,225", 1]] as const;
-// falling petals (light paper only): blush, hibiscus pink, peach, a little butter yellow
-const PETALS = [["247,196,204", 4], ["236,129,149", 3], ["248,190,160", 3], ["252,222,162", 2]] as const;
+// [rgb, weight] — on light paper: dusty blue, teal, gold and a touch of coral; on dark panels: gold and sea-glass
+const LIGHT = [["120,174,204", 4], ["72,150,172", 3], ["214,178,92", 4], ["238,132,104", 1]] as const;
+const DARK = [["243,220,160", 4], ["170,222,238", 4], ["214,184,110", 3], ["240,250,255", 1]] as const;
+// drifting flakes (light paper only): pearl blues, lilac and gold
+const PETALS = [["176,212,230", 4], ["196,180,220", 2], ["240,190,206", 2], ["240,214,150", 2]] as const;
 type Kind = "speck" | "bokeh" | "star" | "petal";
 type Mote = { k: Kind; x: number; y: number; r: number; vy: number; sway: number; sp: number; ph: number; a: number; tw: number; c: string; rot: number; vr: number };
 

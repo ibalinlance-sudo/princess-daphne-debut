@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import qrcode from "qrcode-generator";
 import { useWedding } from "./WeddingProvider";
-import { linkParam } from "@/lib/wedding";
+import { useSay } from "./Words";
+import { honoree, linkParam } from "@/lib/wedding";
 import { QR } from "./Venues";
 import Monogram from "./Monogram";
 import { IconCopy, IconCheck } from "./Icons";
@@ -25,7 +26,7 @@ function qrPng(value: string, scale = 16) {
   c.width = c.height = size;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = "#9c2b41";
+  ctx.fillStyle = "#0c4a62";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect((k + pad) * scale, (r + pad) * scale, scale, scale);
   return c.toDataURL("image/png");
 }
@@ -63,7 +64,7 @@ export default function SnapShare() {
 
   // the address of this page (the site, or a custom link like /inviteOne) — never the guest's personal ?to= link
   useEffect(() => {
-    setUrl(`${(process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\/$/, "")}${window.location.pathname}`);
+    setUrl(`${((/localhost|127\.0/.test(process.env.NEXT_PUBLIC_SITE_URL ?? "localhost") ? "" : process.env.NEXT_PUBLIC_SITE_URL) || window.location.origin).replace(/\/$/, "")}${window.location.pathname}`);
     setCanShare(typeof navigator.share === "function");
     setTouch(navigator.maxTouchPoints > 0);
     setFromQr(new URLSearchParams(window.location.search).has("upload"));
@@ -71,8 +72,9 @@ export default function SnapShare() {
   // the upload QR opens the site straight on this card (components/Opening.tsx skips the envelope for ?upload=1)
   const uploadUrl = url && `${url}?upload=1`;
 
-  const couple = `${wedding.groom} & ${wedding.bride}`;
-  const text = `You're invited to the wedding of ${couple}! ${wedding.hashtag ?? ""}`.trim();
+  const couple = `${honoree(wedding)}`;
+  const say = useSay();
+  const text = `${say("snap.text")} ${wedding.hashtag ?? ""}`.trim();
   const links = useMemo(() => {
     if (!url) return [];
     const u = encodeURIComponent(url), t = encodeURIComponent(text), ut = encodeURIComponent(`${text} ${url}`);
@@ -92,11 +94,11 @@ export default function SnapShare() {
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-  const nativeShare = () => navigator.share({ title: `${couple} — Wedding`, text, url }).catch(() => {});
+  const nativeShare = () => navigator.share({ title: say("calendar.title"), text, url }).catch(() => {});
   const saveQr = (value = url, kind = "invitation") => {
     const a = document.createElement("a");
     a.href = qrPng(value);
-    a.download = `${wedding.groom}-${wedding.bride}-${kind}-QR.png`.replace(/\s+/g, "-");
+    a.download = `${honoree(wedding)}-${kind}-QR.png`.replace(/\s+/g, "-");
     a.click();
   };
 
@@ -154,7 +156,7 @@ export default function SnapShare() {
 
   // all twelve opening-collage prints, scattered around the card (polaroids carry a handwritten caption)
   const prints = Array.from({ length: 12 }, (_, i) => wedding.photos.collage?.[i] ?? `/images/c${i + 1}.webp`);
-  const caps = ["say cheese", "", "us, always", "", "♡", "", "", "forever", "", "you & me", "", ""];
+  const caps = prints.map((_, i) => ([1, 3, 5, 8, 10].includes(i + 1) ? say(`snap.cap${i + 1}`) : ""));
 
   return (
     <section id="snap-share" className="snap">
@@ -183,8 +185,8 @@ export default function SnapShare() {
           <span className="snap-seal" aria-hidden><Monogram /></span>
           {(showScan || showShare) && (
             <div className={`snap-row ${showScan && showShare ? "" : "is-single"}`}>
-              <RowHead title={showScan && showShare ? "Scan & Share" : showScan ? "Scan" : "Share"}
-                sub={showScan && showShare ? "Scan to open our invitation, or send it to family and friends" : showScan ? "Open the invitation on any phone" : "Send it to family and friends"} />
+              <RowHead title={showScan && showShare ? say("snap.scanTitle") : showScan ? "Scan" : "Share"}
+                sub={showScan && showShare ? say("snap.scanSub") : showScan ? "Open the invitation on any phone" : "Send it to family and friends"} />
               {showScan && <QrSide value={url} label={`QR code for ${url}`} onSave={() => saveQr()} />}
               {showShare && (
                 <div className="snap-body">
@@ -200,7 +202,7 @@ export default function SnapShare() {
                       </button>
                     </li>
                   </ul>
-                  {canShare && <button type="button" className="snap-btn" onClick={nativeShare}>{Icons.share} Share invitation</button>}
+                  {canShare && <button type="button" className="snap-btn" onClick={nativeShare}>{Icons.share} {say("snap.shareButton")}</button>}
                 </div>
               )}
               {showShare && wedding.hashtag && (
@@ -213,7 +215,7 @@ export default function SnapShare() {
 
           {showUpload && (
             <div className={`snap-row ${fromQr ? "snap-row-hi" : ""}`}>
-              <RowHead title="Upload" sub={fromQr ? "Welcome! Enter your name, then pick your photos" : "Enter your name, then send us the photos you take"} />
+              <RowHead title={say("snap.upTitle")} sub={fromQr ? "Welcome! Enter your name, then pick your photos" : say("snap.upSub")} />
               {/* opens this upload card on another phone (or printed at the venue) */}
               <QrSide value={uploadUrl} label="QR code to upload photos" onSave={() => saveQr(uploadUrl, "photo-upload")} />
               <div className="snap-body">
@@ -225,7 +227,7 @@ export default function SnapShare() {
                 <button type="button" className="snap-drop" disabled={busy} onClick={choose}
                   onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!busy) onFiles(Array.from(e.dataTransfer.files)); }}>
                   {Icons.camera}
-                  <span><b>{busy ? "Sending…" : "Send us your photos"}</b><small>Up to {MAX_FILES} at a time</small></span>
+                  <span><b>{busy ? "Sending…" : say("snap.upButton")}</b><small>Up to {MAX_FILES} at a time</small></span>
                 </button>
                 <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => {
                   const files = Array.from(e.target.files ?? []);
@@ -262,7 +264,7 @@ export default function SnapShare() {
             {result.sent > 0 && wallHere && (
               <p className="snap-done-note">
                 {wedding.moments?.approval
-                  ? `They'll appear on the Shared Moments wall once ${couple} approve them.`
+                  ? `They'll appear on the Shared Moments wall once ${couple} approves them.`
                   : "They're now on the Shared Moments wall with everyone else's."}
               </p>
             )}

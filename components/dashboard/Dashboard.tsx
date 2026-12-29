@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { defaultWedding, photoSlotInfo, slugify, type PhotoSlotKey, type Wedding } from "@/lib/wedding";
+import { honoree, defaultWedding, slugify, type Wedding } from "@/lib/wedding";
 import { Area, Card, Grid, NumberField, ObjectList, PhotoGrid, PhotoPicker, Section, StringList, Text } from "./fields";
 import { Icon } from "./icons";
 import Rsvps from "./Rsvps";
@@ -14,9 +14,13 @@ import type { InvitesSource } from "@/lib/content";
 import EntourageEditor from "./EntourageEditor";
 import InvitesTable from "./InvitesTable";
 import InvitationButton, { liveAddress } from "./InvitationButton";
+import NameEditor from "./NameEditor";
+import VenuesEditor from "./VenuesEditor";
+import WordsEditor from "./WordsEditor";
+import PhotosEditor from "./PhotosEditor";
 import StoryEditor from "./StoryEditor";
 import ThemeEditor from "./ThemeEditor";
-import OpeningEditor, { SlotEditor } from "./OpeningEditor";
+import OpeningEditor from "./OpeningEditor";
 import SnapEditor from "./SnapEditor";
 import DressCodeEditor from "./DressCodeEditor";
 import StayEditor from "./StayEditor";
@@ -24,18 +28,12 @@ import LinksEditor from "./LinksEditor";
 import BackgroundsEditor from "./BackgroundsEditor";
 
 const NAV = [
-  ["couple", "Couple & Date"], ["opening", "Opening"], ["layout", "Page Layout"], ["style", "Fonts & Colors"], ["backgrounds", "Banners & Backgrounds"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["snap", "Snap & Share"], ["story", "Love Story"], ["stay", "Where to Stay"], ["dress", "Dress Code"],
+  ["couple", "Name & Date"], ["words", "Titles & Wording"], ["opening", "Opening"], ["layout", "Page Layout"], ["style", "Fonts & Colors"], ["backgrounds", "Banners & Backgrounds"], ["venues", "Venue & Programme"], ["photos", "Photos & Video"], ["snap", "Snap & Share"], ["story", "About the Debutante"], ["stay", "Where to Stay"], ["dress", "Dress Code"],
   ["entourage", "Entourage"], ["invites", "Personal Invites"], ["links", "Custom Links"], ["messages", "Messages"], ["rsvp", "Reminders"],
   ["gifts", "Gifts"], ["music", "Music"], ["responses", "RSVP Responses"], ["tables", "Table Plan"],
 ] as const;
-const SHORT: Partial<Record<Tab, string>> = { stay: "Stay", photos: "Photos", snap: "Snap", layout: "Layout", style: "Style", backgrounds: "Banners", venues: "Venues", invites: "Invites", links: "Links", rsvp: "Reminders", responses: "Responses", tables: "Tables" };
+const SHORT: Partial<Record<Tab, string>> = { words: "Wording", stay: "Stay", photos: "Photos", snap: "Snap", layout: "Layout", style: "Style", backgrounds: "Banners", venues: "Venue", invites: "Invites", links: "Links", rsvp: "Reminders", responses: "Responses", tables: "Tables" };
 type Tab = (typeof NAV)[number][0];
-
-// "2027-05-14T13:30:00+08:00" <-> "2027-05-14T13:30" for <input type="datetime-local">
-const toLocal = (iso: string) => iso.slice(0, 16);
-const fromLocal = (v: string) => `${v}:00+08:00`;
-const labelFor = (v: string) =>
-  new Date(`${v}:00+08:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila" });
 
 export default function Dashboard({ initial, connected, invitesSource, sheetUrl, driveUrl, siteUrl }: { initial: Wedding; connected: boolean; invitesSource?: InvitesSource; sheetUrl?: string; driveUrl?: string; siteUrl: string }) {
   const [c, setC] = useState<Wedding>(initial);
@@ -131,7 +129,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
           <div className="db-brand">
             <span className="db-mono" style={{ WebkitMaskImage: `url("${c.monogramImage}")`, maskImage: `url("${c.monogramImage}")` }} />
             <div>
-              <strong>{c.bride} &amp; {c.groom}</strong>
+              <strong>{honoree(c)}</strong>
               <small className="db-desk-only">Invitation dashboard</small>
               <small className={`db-mob-status db-status-${dirty ? "dirty" : status.kind === "err" ? "err" : "ok"}`}>
                 {status.kind === "saving" ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
@@ -179,51 +177,9 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
         </nav>
 
         <main className="db-main">
-          {tab === "couple" && (
-            <Section id="couple" title="Couple & Date" desc="Names, wedding date and the monogram shown across the site.">
-              <Card title="The couple">
-                <Grid>
-                  <Text label="Groom (short name)" value={c.groom} onChange={(v) => up((d) => { d.groom = v; })} />
-                  <Text label="Bride (short name)" value={c.bride} onChange={(v) => up((d) => { d.bride = v; })} />
-                  <Text label="Groom (full name)" value={c.groomFull} onChange={(v) => up((d) => { d.groomFull = v; })} />
-                  <Text label="Bride (full name)" value={c.brideFull} onChange={(v) => up((d) => { d.brideFull = v; })} />
-                  <Text label="Hashtag" value={c.hashtag} onChange={(v) => up((d) => { d.hashtag = v; })} />
-                </Grid>
-              </Card>
-              <Card title="Date">
-                <Grid>
-                  <Text label="Ceremony date & time (Philippine time)" type="datetime-local" value={toLocal(c.dateISO)}
-                    onChange={(v) => v && up((d) => { d.dateISO = fromLocal(v); d.dateLabel = labelFor(v); })} hint="Drives the countdown, calendar and add-to-calendar buttons." />
-                  <Text label="Date as written" value={c.dateLabel} onChange={(v) => up((d) => { d.dateLabel = v; })} hint="Filled in automatically when you change the date." />
-                </Grid>
-              </Card>
-              <Card title="Monogram">
-                <Grid>
-                  <PhotoPicker label="Monogram image" value={c.monogramImage} enabled={connected} keepPng maxEdge={1200} library={false}
-                    onChange={(v) => up((d) => { d.monogramImage = v || "/monogram/monogram-web.png"; })}
-                    hint="Transparent PNG with dark shapes. The site recolours it automatically." />
-                  <div>
-                    <Grid>
-                      <Text label="Initial 1" value={c.monogram[0]} onChange={(v) => up((d) => { d.monogram[0] = v; })} />
-                      <Text label="Initial 2" value={c.monogram[1]} onChange={(v) => up((d) => { d.monogram[1] = v; })} />
-                    </Grid>
-                    <small className="db-hint">Used for screen readers.</small>
-                  </div>
-                </Grid>
-              </Card>
-              <Card title="Sharing preview">
-                <Grid>
-                  <Text label="Page title" value={c.meta.title} onChange={(v) => up((d) => { d.meta.title = v; })} />
-                  <Text label="Description" value={c.meta.description} onChange={(v) => up((d) => { d.meta.description = v; })} />
-                  <div className="db-wide">
-                    <PhotoPicker label="Link preview image (1200 × 630)" value={c.meta.image ?? ""} enabled={connected} maxEdge={1200}
-                      onChange={(v) => up((d) => { d.meta.image = v || defaultWedding.meta.image; })}
-                      hint="Shown when the link is shared in Messenger, Viber, WhatsApp and iMessage. Apps cache previews, so changes can take a while to appear." />
-                  </div>
-                </Grid>
-              </Card>
-            </Section>
-          )}
+          {tab === "couple" && <NameEditor c={c} up={up} connected={connected} />}
+
+          {tab === "words" && <WordsEditor c={c} up={up} />}
 
           {tab === "layout" && (
             <LayoutEditor order={c.layout?.order ?? []} hidden={c.layout?.hidden ?? []} inviteHidden={c.layout?.inviteHidden ?? ["rsvp"]} auto={autoHiddenSections(c)}
@@ -235,77 +191,19 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
           {tab === "opening" && <OpeningEditor c={c} up={up} connected={connected} />}
 
           {tab === "style" && (
-            <ThemeEditor theme={c.theme} enabled={connected} couple={`${c.bride} & ${c.groom}`} onChange={(t) => up((d) => { d.theme = { ...t, sizes: t.sizes ?? {} }; })} />
+            <ThemeEditor theme={c.theme} enabled={connected} couple={`${honoree(c)}`} onChange={(t) => up((d) => { d.theme = { ...t, sizes: t.sizes ?? {} }; })} />
           )}
 
           {tab === "backgrounds" && <BackgroundsEditor c={c} up={up} connected={connected} onPhotos={() => go("photos")} />}
 
-          {tab === "venues" && (
-            <Section id="venues" title="Ceremony & Reception">
-              {(["ceremony", "reception"] as const).map((k) => (
-                <Card key={k} title={k === "ceremony" ? "Ceremony" : "Reception"}>
-                  <Grid>
-                    <Text label="Venue name" value={c[k].name} onChange={(v) => up((d) => { d[k].name = v; })} />
-                    <Text label="Address / area" value={c[k].address} onChange={(v) => up((d) => { d[k].address = v; })} />
-                    <Text label="Time" value={c[k].time} onChange={(v) => up((d) => { d[k].time = v; })} />
-                    <Text label="Google Maps link" value={c[k].mapUrl} onChange={(v) => up((d) => { d[k].mapUrl = v; })} />
-                    <Text label="Waze link" value={c[k].wazeUrl ?? ""} onChange={(v) => up((d) => { d[k].wazeUrl = v; })} />
-                  </Grid>
-                  <PhotoGrid label="Venue photos (slideshow)" items={c[k].images ?? []} enabled={connected} prefer="landscape"
-                    onChange={(v) => up((d) => { d[k].images = v; })} hint="Landscape photos work best. They wipe in one after another." />
-                </Card>
-              ))}
-              <Card title="Day schedule">
-                <ObjectList label="Timeline" items={c.schedule} onChange={(v) => up((d) => { d.schedule = v; })} addLabel="Add moment"
-                  make={() => ({ time: "", label: "", place: "", note: "" })} titleOf={(it) => it.label} subOf={(it) => it.time}
-                  fields={[{ key: "time", label: "Time" }, { key: "label", label: "Moment" }, { key: "place", label: "Location", wide: true }, { key: "note", label: "Note (optional)", wide: true }]} />
-              </Card>
-            </Section>
-          )}
+          {tab === "venues" && <VenuesEditor c={c} up={up} connected={connected} />}
 
-          {tab === "photos" && (
-            <Section id="photos" title="Photos" desc="Photos are resized in your browser before uploading, so large camera files are fine.">
-              <Card title="Hero slideshow">
-                <p className="db-hint">The photos that slowly crossfade behind the names at the top of the site (5 recommended). Add a <b>portrait</b> photo for phones and a <b>landscape</b> one for computers.</p>
-                <ObjectList label="Slides" items={c.photos.heroSlides} uploadsEnabled={connected} addLabel="Add slide"
-                  onChange={(v) => up((d) => { d.photos.heroSlides = v; })}
-                  make={() => ({ m: "", d: "" })} titleOf={(_, i) => `Slide ${i + 1}`}
-                  subOf={(it) => [it.m && "phone", it.d && "computer"].filter(Boolean).join(" + ") || "no photo yet"}
-                  fields={[{ key: "m", label: "Phone (portrait)", type: "photo" }, { key: "d", label: "Computer (landscape)", type: "photo" }]} />
-              </Card>
-              <Card title="Section photos">
-                <p className="db-hint">Each section can have a <b>portrait</b> photo for phones and a <b>landscape</b> one for computers. If only one is set, it&apos;s used everywhere. A new <b>Hero</b> or <b>Save the Date</b> photo is shown first in its slideshow.</p>
-                <div className="db-slots">
-                  {(Object.keys(photoSlotInfo) as PhotoSlotKey[]).filter((k) => !["ceremony", "reception", "card", "envLeft", "envRight", "envCenter"].includes(k)).map((k) => <SlotEditor key={k} c={c} slot={k} up={up} connected={connected} titled />)}
-                </div>
-              </Card>
-              <Card title="Save the Date video">
-                <Text label="YouTube link" value={c.video?.url ?? ""} placeholder="https://youtu.be/…"
-                  onChange={(v) => up((d) => { d.video = { ...defaultWedding.video, ...d.video, url: v.trim() }; })}
-                  hint={!c.video?.url ? "Paste a YouTube link. Leave empty to hide the video section."
-                    : youtubeId(c.video.url) ? "✓ Video found. It appears right after the Save the Date calendar."
-                    : "This doesn’t look like a YouTube video link — the section stays hidden until it’s fixed."} />
-                <PhotoPicker label="Thumbnail (shown before the video plays)" value={c.video?.thumbnail ?? ""} enabled={connected} maxEdge={1920} prefer="landscape"
-                  onChange={(v) => up((d) => { d.video = { ...defaultWedding.video, ...d.video, thumbnail: v }; })}
-                  hint="A landscape photo works best. Leave empty to use YouTube’s own thumbnail." />
-              </Card>
-              <Card title="Save the Date slideshow">
-                <PhotoGrid label="Phone photos" items={c.photos.savedateSlides ?? []} enabled={connected} prefer="portrait"
-                  onChange={(v) => up((d) => { d.photos.savedateSlides = v; })}
-                  hint="Portrait photos that crossfade at the top of Save the Date on phones. Computers keep the Save the Date landscape photo. Leave empty to use the single Save the Date photo." />
-              </Card>
-              <Card title="Gallery">
-                <PhotoGrid label="Gallery photos" items={c.photos.gallery} enabled={connected} onChange={(v) => up((d) => { d.photos.gallery = v; })}
-                  hint="Shown in the “Our Story in Frames” section. Select several files at once to add them together." />
-              </Card>
-              <p className="db-hint">The envelope&apos;s photos and the background collage are in the <b>Opening</b> tab.</p>
-            </Section>
-          )}
+          {tab === "photos" && <PhotosEditor c={c} up={up} connected={connected} />}
 
           {tab === "snap" && <SnapEditor c={c} up={up} connected={connected} />}
 
           {tab === "story" && (
-            <Section id="story" title="Love Story" desc="The timeline of chapters shown after the Save the Date video. Add, reorder or remove chapters, and change each photo.">
+            <Section id="story" title="About the Debutante" desc="The timeline of chapters shown after the Save the Date video. Add, reorder or remove chapters, and change each photo.">
               <Card title="Heading">
                 <Grid>
                   <Text label="Small heading" value={c.loveStory.eyebrow} onChange={(v) => up((d) => { d.loveStory.eyebrow = v; })} />
@@ -326,8 +224,8 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
               desc="Everyone here also has a personal invite, so adding or renaming someone here updates Personal Invites too. Only Approved people appear in the Entourage on the website.">
               <SheetNotice source={invitesSource} />
               <Card>
-                <Text label="Families (shown under “The Entourage”)" value={c.entourageFamilies ?? ""} placeholder="e.g. Vallejo – Lamela"
-                  onChange={(v) => up((d) => { d.entourageFamilies = v; })} hint="The two families’ surnames. Leave empty to hide the line." />
+                <Text label="Line under the title" value={c.entourageFamilies ?? ""} placeholder="e.g. The Court of the Queen of Oceania"
+                  onChange={(v) => up((d) => { d.entourageFamilies = v; })} hint="Leave empty to hide the line." />
               </Card>
               <EntourageEditor w={c} onChange={setInvites} />
             </Section>
@@ -346,8 +244,8 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                 </p>
                 <ObjectList label="Your own roles" items={c.customRoles ?? []} addLabel="Add role"
                   onChange={(v) => up((d) => { d.customRoles = v; })}
-                  make={() => ({ label: "", ask: "" })} titleOf={(it) => it.label || "New role"} subOf={(it) => it.ask && `“Will you be ${it.ask}?”`}
-                  fields={[{ key: "label", label: "Heading in the Entourage", hint: "e.g. Candle Sponsors" }, { key: "ask", label: "Role (Will you be …?)", hint: "e.g. our candle sponsor" }]} />
+                  make={() => ({ label: "", ask: "", note: "" })} titleOf={(it) => it.label || "New role"} subOf={(it) => it.ask && `“Will you be ${it.ask}?”`}
+                  fields={[{ key: "label", label: "Heading in the Entourage", hint: "e.g. 18 Sirens’ Lights: a number in front is shown large" }, { key: "ask", label: "Role (Will you be …?)", hint: "e.g. one of my 18 Sirens’ Lights" }, { key: "note", label: "Small line under the heading", hint: "e.g. Candles. Leave empty to hide it.", wide: true }]} />
                 <div className="db-role-quick">
                   <span className="db-label">Quick add</span>
                   {["our candle sponsor", "our veil sponsor", "our cord sponsor", "our coin sponsor", "our Bible reader", "our offertory sponsor"]
@@ -361,7 +259,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                 <p className="db-hint">The letter opens with “Dear {"{nickname}"},”, then these paragraphs, then a paragraph for their role, then the question: “Will you be our Ninong?” with Yes / No buttons.</p>
                 <StringList label="Paragraphs" multiline items={c.letter.lines} onChange={(v) => up((d) => { d.letter.lines = v; })} addLabel="Add paragraph" />
                 <div className="db-grid db-grid-2">
-                  {([["sponsors", "For ninongs & ninangs"], ["honor", "For best man & maid of honor"], ["squad", "For the groom’s & bride’s squads"], ["little", "For bearers & flower girls"]] as const).map(([k, label]) => (
+                  {([["special", "For the eighteens and your own roles"], ["sponsors", "For ninongs & ninangs"], ["honor", "For best man & maid of honor"], ["squad", "For the groom’s & bride’s squads"], ["little", "For bearers & flower girls"]] as const).map(([k, label]) => (
                     <Area key={k} label={label} rows={4} value={c.letter.notes?.[k] ?? ""} onChange={(v) => up((d) => { d.letter.notes = { ...defaultWedding.letter.notes, ...d.letter.notes, [k]: v }; })} />
                   ))}
                 </div>
@@ -380,7 +278,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
           {tab === "messages" && (
             <Section id="messages" title="Messages">
               <Card title="Invitation">
-                <Area label="“With grateful hearts” message" value={c.invitation} onChange={(v) => up((d) => { d.invitation = v; })} />
+                <Area label="Invitation card message" value={c.invitation} onChange={(v) => up((d) => { d.invitation = v; })} />
               </Card>
               <Card title="Thank you">
                 <Grid>
@@ -440,7 +338,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                   </div>
                 )}
               </Card>
-              <Card title="Wedding playlist">
+              <Card title="Playlist">
                 <p className="db-hint">Paste YouTube links of your favourite songs. Guests can play them from the <b>Playlist</b> section — the background song pauses while one plays and continues when they pause or stop. The section stays hidden until at least one valid link is added.</p>
                 <Area label="Intro" rows={2} value={c.playlist?.intro ?? ""} onChange={(v) => up((d) => { d.playlist = { ...defaultWedding.playlist, ...d.playlist, intro: v }; })} />
                 <ObjectList label="Songs" items={c.playlist?.songs ?? []} addLabel="Add song"
@@ -488,7 +386,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
           )}
 
           {tab === "tables" && (
-            <TablePlan connected={connected} invites={c.invites} guestList={c.rsvp.guestList ?? []} couple={`${c.bride} & ${c.groom}`}
+            <TablePlan connected={connected} invites={c.invites} guestList={c.rsvp.guestList ?? []} couple={`${honoree(c)}`}
               tables={c.seating?.tables ?? {}} onSetTable={setTable}
               plan={plan} onPlan={(p) => up((d) => { d.seating = { ...defaultWedding.seating, ...d.seating, plan: p }; })} />
           )}

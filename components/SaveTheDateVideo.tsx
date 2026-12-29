@@ -1,7 +1,9 @@
 "use client";
 // Save the Date film: shows the chosen thumbnail with a play button; the YouTube player is only loaded after a tap.
 import { useState } from "react";
+import { honoree } from "@/lib/wedding";
 import { useWedding } from "./WeddingProvider";
+import { rich } from "./Words";
 import { youtubeEmbed, youtubeId, youtubeThumb } from "@/lib/youtube";
 
 export default function SaveTheDateVideo() {
@@ -21,8 +23,8 @@ export default function SaveTheDateVideo() {
     <section id="video" className="section sec-dark std-video">
       <div className="container">
         <header className="sec-head reveal">
-          <p className="eyebrow">{video.eyebrow || "A little film for you"}</p>
-          <h2 className="title">{video.title || "Save the Date"} <em>Film</em></h2>
+          {video.eyebrow && <p className="eyebrow">{video.eyebrow}</p>}
+          <h2 className="title">{rich(video.title || "Save the Date *Film*")}</h2>
           <div className="rule" />
         </header>
 
@@ -30,7 +32,7 @@ export default function SaveTheDateVideo() {
           {playing ? (
             <iframe
               src={youtubeEmbed(id)}
-              title={`${wedding.groom} & ${wedding.bride} — Save the Date`}
+              title={`${honoree(wedding)} — Save the Date`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen

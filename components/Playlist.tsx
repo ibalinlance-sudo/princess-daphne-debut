@@ -3,6 +3,7 @@
 // ("wedding:music-hold"); when the guest pauses or stops, or the list ends, it carries on ("wedding:music-release").
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWedding, usePhotoSlot } from "./WeddingProvider";
+import Words from "./Words";
 import Photo from "./Photo";
 import { youtubeId, youtubeThumb } from "@/lib/youtube";
 
@@ -110,8 +111,8 @@ export default function Playlist() {
         <div className="bg-photo"><Photo name="playlist" alt="" /></div>
         <div className="shade" />
         <header className="sec-head inner reveal">
-          <p className="eyebrow">Our Wedding Playlist</p>
-          <h2 className="title">Songs of <em>Us</em></h2>
+          <Words k="playlist.eyebrow" className="eyebrow" />
+          <Words as="h2" k="playlist.title" className="title" />
           <div className="rule" />
         </header>
       </div>

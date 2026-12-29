@@ -1,20 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { findInvite } from "@/lib/wedding";
+import { honoree, findInvite } from "@/lib/wedding";
 import { weekdayOf } from "@/lib/date";
 import { useHiddenSections, useWedding } from "./WeddingProvider";
+import Words, { useSay } from "./Words";
 import Monogram from "./Monogram";
-import ButterflyGarden from "./ButterflyGarden";
 import IntroScene, { type Stage } from "./IntroScene";
 import { menuSections } from "@/lib/sections";
 
 
 export default function Opening() {
   const wedding = useWedding();
+  const say = useSay();
   const weekday = weekdayOf(wedding);
   // menu follows the dashboard's section order and skips hidden sections
   const hidden = useHiddenSections();
-  const sections: [string, string][] = [["Home", "home"], ...menuSections(wedding.layout?.order, hidden).map((s) => [s.key === "venues" && wedding.page?.only ? wedding.ceremony.label : s.menu, s.anchor] as [string, string])];
+  const sections: [string, string][] = [[say("menu.home"), "home"], ...menuSections(wedding.layout?.order, hidden).map((s) => [s.key === "venues" && wedding.page?.only ? wedding.ceremony.label : say(`menu.${s.key}`), s.anchor] as [string, string])];
+  const menuPhoto = wedding.photos.slots.menu;
   const rsvpOn = !hidden.includes("rsvp");
   const [stage, setStage] = useState<Stage>("closed");
   const [solid, setSolid] = useState(false);
@@ -132,7 +134,6 @@ export default function Opening() {
   const view = () => {
     if (stage !== "ready") return;
     setStage("leaving");
-    window.dispatchEvent(new Event("butterflies:scatter")); // any resting on the card take off as it comes forward
     // the hero starts its entrance while the envelope is still dissolving over it (see Hero.tsx)
     // photos tossed up · envelope drops · card pops (0–1.4s) → card comes forward and fills the screen (1.3–2.55s)
     // → holds a beat → dissolves into the hero (2.85–3.75s)
@@ -141,19 +142,24 @@ export default function Opening() {
     later(calm ? 900 : 3800, "open");
   };
 
-  // The envelope tap starts the song (browsers only allow sound after a tap). If that is blocked,
-  // the next tap or key press anywhere starts it. It then loops for as long as the page is open.
+  // The song starts as the page loads wherever the browser allows sound by itself. Most phones don't: there the
+  // guest's first touch anywhere starts it. It then loops for as long as the page is open.
   const userPaused = useRef(false);
+  const waiting = useRef<(() => void) | undefined>(undefined); // stops listening for the first tap
   const startMusic = () => {
     const a = audio.current;
     if (!a || userPaused.current) return;
     a.volume = 0.7;
-    a.play().then(() => setPlaying(true)).catch(() => {
-      const retry = () => { if (!userPaused.current) a.play().then(() => setPlaying(true)).catch(() => {}); };
-      window.addEventListener("pointerdown", retry, { once: true });
-      window.addEventListener("keydown", retry, { once: true });
+    a.play().then(() => { waiting.current?.(); setPlaying(true); }).catch(() => {
+      if (waiting.current) return;
+      // sound is blocked until the guest touches the page: any tap, click or key starts it (iPhones count the end of a touch)
+      const EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+      const retry = () => startMusic();
+      EVENTS.forEach((e) => window.addEventListener(e, retry, { passive: true }));
+      waiting.current = () => { EVENTS.forEach((e) => window.removeEventListener(e, retry)); waiting.current = undefined; };
     });
   };
+  useEffect(() => { startMusic(); return () => waiting.current?.(); }, []);
 
 
   return (
@@ -161,14 +167,11 @@ export default function Opening() {
       {/* ── Opening scene ── */}
       {stage !== "open" && <IntroScene stage={stage} guest={guest} onOpen={open} onView={view} />}
 
-      {/* the butterflies from the envelope, living on over the site */}
-      <ButterflyGarden />
-
       {/* ── Nav ── */}
       <header className={`nav ${solid ? "solid" : ""} ${menu ? "menu-open" : ""}`}>
         <a href="#home" className="brand" onClick={() => setMenu(false)}><Monogram /></a>
         <div className="nav-right">
-          {rsvpOn && <a href="#rsvp" className="nav-rsvp" onClick={() => setMenu(false)}>RSVP</a>}
+          {rsvpOn && <a href="#rsvp" className="nav-rsvp" onClick={() => setMenu(false)}>{say("menu.rsvp")}</a>}
           <button className={`burger ${menu ? "open" : ""}`} onClick={() => setMenu((m) => !m)} aria-label="Menu" aria-expanded={menu}>
             <span /><span /><span />
           </button>
@@ -177,14 +180,14 @@ export default function Opening() {
 
       <nav className={`menu ${menu ? "open" : ""}`} aria-hidden={!menu}>
         <div className="menu-photo">
-          <img src="/images/landscape/couples%20(3).webp" alt="" />
+          {(menuPhoto?.d ?? menuPhoto?.m) && <img src={menuPhoto.d ?? menuPhoto.m} alt="" />}
           <div className="menu-photo-cap">
             <Monogram />
             <span>{wedding.dateLabel}</span>
           </div>
         </div>
         <div className="menu-panel">
-          <p className="menu-eyebrow">The Wedding of {wedding.groom} &amp; {wedding.bride}</p>
+          <Words k="menu.title" className="menu-eyebrow" />
           <ol>
             {sections.map(([label, id], i) => (
               <li key={id} style={{ transitionDelay: menu ? `${0.15 + i * 0.05}s` : "0s" }}>
@@ -206,7 +209,7 @@ export default function Opening() {
       {wedding.music && (
         <>
           {/* no on-screen control: the song plays and loops in the background */}
-          <audio ref={audio} src={wedding.music} loop preload="metadata" playsInline onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
+          <audio ref={audio} src={wedding.music} loop autoPlay preload="auto" playsInline onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
         </>
       )}
     </>

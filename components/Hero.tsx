@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useWedding, useHiddenSections } from "./WeddingProvider";
 import CoupleName from "./CoupleName";
+import SeaFilm from "./SeaFilm";
+import Words, { useSay } from "./Words";
 import { weddingDate, weekdayOf } from "@/lib/date";
-import { defaultWedding, type PhotoSlot } from "@/lib/wedding";
+import { honoree, defaultWedding, type PhotoSlot } from "@/lib/wedding";
 
 const SLIDE_MS = 6500;
 
@@ -15,6 +17,7 @@ function diff(target: Date) {
 
 export default function Hero() {
   const wedding = useWedding();
+  const say = useSay();
   const ref = useRef<HTMLElement>(null);
   const [t, setT] = useState<ReturnType<typeof diff> | null>(null);
   const [play, setPlay] = useState(false);
@@ -89,11 +92,13 @@ export default function Hero() {
 
   return (
     <section id="home" ref={ref} className="hero" data-play={play} style={{ "--slide-ms": `${SLIDE_MS}ms` } as React.CSSProperties}>
+      {/* computers: the moving sea, with the portraits in an arched frame beside the words; phones: the portrait fills the screen */}
+      <SeaFilm />
       <div className="hero-bg">
         {slides.map((s, i) => (
           <picture key={i} className={`hero-slide ${i === slide ? "on" : ""}`}>
-            {s.m && s.d && <source media="(min-width: 760px)" srcSet={s.d} />}
-            <img src={s.m ?? s.d} alt={i === 0 ? `${wedding.groom} and ${wedding.bride}` : ""}
+            {s.m && s.d && <source media="(min-width: 760px) and (max-width: 899px)" srcSet={s.d} />}
+            <img src={s.m ?? s.d} alt={i === 0 ? `${honoree(wedding)}` : ""}
               loading={i < 2 ? "eager" : "lazy"} decoding="async" fetchPriority={i === 0 ? "high" : "auto"} />
           </picture>
         ))}
@@ -102,14 +107,14 @@ export default function Hero() {
 
       {/* the bottom watercolour sprays of the envelope scene, so the hero follows on from it */}
       <div className="hero-flora" aria-hidden>
-        {(["bottom-left", "bottom-right"] as const).map((f) => (
-          <img key={f} className={`hflora hflora-${f}`} src={`/decoration/${f}.webp`} alt="" decoding="async" />
+        {([["bottom-left", "bl"], ["bottom-right", "br"]] as const).map(([f, k]) => wedding.photos.deco[k] && (
+          <img key={f} className={`hflora hflora-${f}`} src={wedding.photos.deco[k]} alt="" decoding="async" />
         ))}
       </div>
 
       <div className="hero-inner">
-        <p className="hero-eyebrow">We&rsquo;re getting married!</p>
-        <h1><CoupleName /></h1>
+        <Words k="hero.eyebrow" className="hero-eyebrow" />
+        <h1><CoupleName onDark /></h1>
 
         {show("date") && <p className="hero-date">{weekdayOf(wedding)}, {wedding.dateLabel}</p>}
         {(show("time") || show("venue")) && (
@@ -121,13 +126,13 @@ export default function Hero() {
         )}
 
         {!show("countdown") ? null : t?.done ? (
-          <p className="hero-today">Today, we say &ldquo;I do&rdquo;</p>
+          <Words k="hero.today" className="hero-today" />
         ) : (
-          <div className="countdown" role="timer" aria-label="Countdown to the wedding">
+          <div className="countdown" role="timer" aria-label="Countdown to the debut">
             {units.map(([label, n]) => (
               <div key={label} className="unit">
                 <div className="num" suppressHydrationWarning>{t ? String(n).padStart(2, "0") : "--"}</div>
-                <div className="lbl">{label}</div>
+                <div className="lbl">{say(`hero.${label.toLowerCase()}`)}</div>
               </div>
             ))}
           </div>
@@ -135,7 +140,7 @@ export default function Hero() {
 
         {rsvpOn && show("rsvp") && (
           <div className="hero-cta">
-            <a className="hero-btn" href="#rsvp">Kindly RSVP</a>
+            <a className="hero-btn" href="#rsvp">{say("hero.button")}</a>
           </div>
         )}
       </div>

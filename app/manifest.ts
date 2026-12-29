@@ -1,18 +1,19 @@
 import type { MetadataRoute } from "next";
+import { honoree } from "@/lib/wedding";
 import { getContent } from "@/lib/content";
 
-// "Add to Home Screen": the couple’s name and the FP monogram icon, in the site’s peach cream and burgundy.
+// "Add to Home Screen": her name and the pearl shell icon, in the site’s sea colours.
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const w = await getContent();
-  const couple = `${w.groom} & ${w.bride}`;
+  const couple = `${honoree(w)}`;
   return {
-    name: `${couple} · Wedding`,
+    name: `${couple} · Debut`,
     short_name: couple,
     description: w.meta.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#fdf3e6",
-    theme_color: "#7a1a35",
+    background_color: "#f2f9fb",
+    theme_color: "#0a3f56",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },

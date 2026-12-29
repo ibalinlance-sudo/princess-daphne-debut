@@ -4,13 +4,12 @@ import { defaultWedding, photoSlotInfo, type PhotoSlotKey, type Wedding } from "
 import { bouquetSrc, fillOf } from "@/lib/opening";
 import { Card, Grid, PhotoGrid, PhotoPicker, Section, Text } from "./fields";
 import DecorEditor from "./DecorEditor";
+import SeaVideo from "./SeaVideo";
 import EnvelopeEditor from "./EnvelopeEditor";
 import EnvelopePreview, { type PreviewView } from "./EnvelopePreview";
 
 type Up = (fn: (d: Wedding) => void) => void;
 type Opening = Wedding["opening"];
-// collage prints that are polaroids (the only ones with a caption strip) — see IntroScene's `collage`
-const POLAROIDS = [0, 2, 4, 6, 7, 9, 11];
 const TABS = [["envelope", "Envelope"], ["words", "Words"], ["photos", "Photos"], ["decor", "Decor"]] as const;
 
 /** Dashboard → Opening: everything on the envelope screen guests see first, with a live preview beside it. */
@@ -21,7 +20,6 @@ export default function OpeningEditor({ c, up, connected }: { c: Wedding; up: Up
   o.liner = fillOf(o.liner, def.liner);
   o.paper = fillOf(o.paper, def.paper);
   const set = (patch: Partial<Opening>) => up((d) => { d.opening = { ...def, ...d.opening, ...patch }; });
-  const captions = Array.from({ length: 12 }, (_, i) => o.captions?.[i] ?? "");
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("envelope");
   const [view, setView] = useState<PreviewView>("closed"); // the preview's envelope
   const go = (t: typeof tab) => { setTab(t); setView(t === "photos" ? "card" : "closed"); };
@@ -44,16 +42,16 @@ export default function OpeningEditor({ c, up, connected }: { c: Wedding; up: Up
 
           {tab === "words" && (
             <>
-              <p className="db-hint op-note">The names and date come from <b>Couple &amp; Date</b>; the time and venue from <b>Ceremony &amp; Reception</b>.</p>
+              <p className="db-hint op-note">The names and date come from <b>Name &amp; Date</b>; the time and venue from <b>Venue &amp; Programme</b>.</p>
               <Card title="Words">
                 <Grid>
-                  <Text label="Line above the names" value={o.eyebrow} onChange={(v) => set({ eyebrow: v })} hint="Leave empty to hide it." />
+                  <Text label="Line above her name" value={o.eyebrow} onChange={(v) => set({ eyebrow: v })} hint="Leave empty to hide it." />
                   <Text label="Hint under the envelope" value={o.hint} onChange={(v) => set({ hint: v })} hint="Shown before the envelope is opened." />
                   <Text label="Card — first line" value={o.invited} onChange={(v) => set({ invited: v })} />
                   <Text label="Card — second line" value={o.to} onChange={(v) => set({ to: v })} />
                   <Text label="Button" value={o.button} onChange={(v) => set({ button: v })} placeholder="View Invitation" />
                   <Text label="Countdown words" value={o.countText} onChange={(v) => set({ countText: v })} hint={`Shown as “48 days ${o.countText || "…"}”.`} />
-                  <Text label="On the wedding day" value={o.todayText} onChange={(v) => set({ todayText: v })} />
+                  <Text label="On the day" value={o.todayText} onChange={(v) => set({ todayText: v })} />
                 </Grid>
                 <label className="db-check">
                   <input type="checkbox" checked={o.countdown !== false} onChange={(e) => set({ countdown: e.target.checked })} />
@@ -61,11 +59,11 @@ export default function OpeningEditor({ c, up, connected }: { c: Wedding; up: Up
                 </label>
                 <label className="db-check">
                   <input type="checkbox" checked={o.showTime !== false} onChange={(e) => set({ showTime: e.target.checked })} />
-                  <span>Show the ceremony time on the card</span>
+                  <span>Show the time on the card</span>
                 </label>
                 <label className="db-check">
                   <input type="checkbox" checked={o.showVenue !== false} onChange={(e) => set({ showVenue: e.target.checked })} />
-                  <span>Show the church name on the card (only with two photos — the centre photo covers it)</span>
+                  <span>Show the venue name on the card (only with two photos — the centre photo covers it)</span>
                 </label>
               </Card>
 
@@ -77,11 +75,11 @@ export default function OpeningEditor({ c, up, connected }: { c: Wedding; up: Up
                 </Grid>
                 <label className="db-check">
                   <input type="checkbox" checked={o.showReception !== false} onChange={(e) => set({ showReception: e.target.checked })} />
-                  <span>Show the reception venue ({c.reception.name || "set it in Ceremony & Reception"})</span>
+                  <span>Show the reception venue ({c.reception.name || "set it in Venue & Programme"})</span>
                 </label>
                 <label className="db-check">
                   <input type="checkbox" checked={o.showHashtag !== false} onChange={(e) => set({ showHashtag: e.target.checked })} />
-                  <span>Show the hashtag ({c.hashtag || "set it in Couple & Date"})</span>
+                  <span>Show the hashtag ({c.hashtag || "set it in Name & Date"})</span>
                 </label>
               </Card>
             </>
@@ -96,16 +94,11 @@ export default function OpeningEditor({ c, up, connected }: { c: Wedding; up: Up
                 </div>
               </Card>
 
-              <Card title="Background collage">
-                <PhotoGrid label="Collage prints" items={c.photos.collage} enabled={connected} fixed onChange={(v) => up((d) => { d.photos.collage = v; })}
-                  hint="The 12 photos scattered behind the envelope. Use ⟳ to replace one. Prints 1, 3, 5, 7, 8, 10 and 12 are portrait polaroids; 2, 4, 6, 9 and 11 are landscape prints." />
-                <span className="db-label">Polaroid captions</span>
-                <Grid cols={3}>
-                  {POLAROIDS.map((i) => (
-                    <Text key={i} label={`Print ${i + 1}`} value={captions[i]} placeholder="No caption"
-                      onChange={(v) => set({ captions: captions.map((x, k) => (k === i ? v : x)) })} />
-                  ))}
-                </Grid>
+              <SeaVideo o={o} set={set} connected={connected} />
+
+              <Card title="Snap &amp; Share prints">
+                <PhotoGrid label="Prints" items={c.photos.collage} enabled={connected} fixed onChange={(v) => up((d) => { d.photos.collage = v; })}
+                  hint="The 12 small photos around the Snap & Share card. Use ⟳ to replace one." />
               </Card>
             </>
           )}
@@ -115,6 +108,9 @@ export default function OpeningEditor({ c, up, connected }: { c: Wedding; up: Up
   );
 }
 
+// shown in one shape everywhere, so there is a single photo to choose
+const ONE_PHOTO: Partial<Record<PhotoSlotKey, "m" | "d">> = { card: "d", menu: "d", envLeft: "m", envCenter: "m", envRight: "m" };
+
 /** Phone + computer photo for one of the fixed photo slots. */
 export function SlotEditor({ c, slot, up, connected, titled }: { c: Wedding; slot: PhotoSlotKey; up: Up; connected: boolean; titled?: boolean }) {
   const s = c.photos.slots[slot] ?? {};
@@ -123,12 +119,20 @@ export function SlotEditor({ c, slot, up, connected, titled }: { c: Wedding; slo
     if (v) cur[k] = v; else delete cur[k];
     d.photos.slots[slot] = cur;
   });
+  const one = ONE_PHOTO[slot];
+  if (one) return (
+    <div className="db-slot">
+      {titled && <h4>{photoSlotInfo[slot]}</h4>}
+      <PhotoPicker label={one === "m" ? "Photo (portrait)" : "Photo (landscape)"} value={s.m && s.d ? s[one]! : s.m ?? s.d ?? ""} enabled={connected} maxEdge={1800} prefer={one === "m" ? "portrait" : "landscape"}
+        onChange={(v) => up((d) => { d.photos.slots[slot] = v ? { [one]: v } : {}; })} />
+    </div>
+  );
   return (
     <div className="db-slot">
       {titled && <h4>{photoSlotInfo[slot]}</h4>}
       <Grid>
-        <PhotoPicker label="Phone (portrait)" value={s.m ?? ""} enabled={connected} maxEdge={1800} prefer="portrait" onChange={(v) => set("m", v)} />
-        <PhotoPicker label="Computer (landscape)" value={s.d ?? ""} enabled={connected} maxEdge={2400} prefer="landscape" onChange={(v) => set("d", v)} />
+        <PhotoPicker label={slot === "hero" ? "Phone & computer (portrait)" : "Phone (portrait)"} value={s.m ?? ""} enabled={connected} maxEdge={1800} prefer="portrait" onChange={(v) => set("m", v)} />
+        <PhotoPicker label={slot === "hero" ? "Tablet (landscape)" : "Computer (landscape)"} value={s.d ?? ""} enabled={connected} maxEdge={2400} prefer="landscape" onChange={(v) => set("d", v)} />
       </Grid>
     </div>
   );

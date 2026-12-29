@@ -4,7 +4,7 @@ import InvitationPage from "@/components/InvitationPage";
 import { getContent } from "@/lib/content";
 import { applyLink } from "@/lib/linkContent";
 import { findLink } from "@/lib/links";
-import { shareMeta } from "@/lib/seo";
+import { publicUrl, shareMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ link: string }>; searchParams: Promise<{ to?: string | string[] }> };
 
@@ -14,7 +14,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const link = findLink(w.links, (await params).link);
   if (!link) return {};
   const to = (await searchParams).to;
-  return shareMeta(applyLink(w, link), Array.isArray(to) ? to[0] : to, true);
+  return shareMeta(applyLink(w, link), Array.isArray(to) ? to[0] : to, true, await publicUrl());
 }
 
 export default async function LinkPage({ params, searchParams }: Props) {

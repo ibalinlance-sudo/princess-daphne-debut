@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   return new Response(ics, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": 'inline; filename="wedding.ics"',
+      "Content-Disposition": 'inline; filename="princess-daphne-debut.ics"',
       "Cache-Control": "public, max-age=300",
     },
   });

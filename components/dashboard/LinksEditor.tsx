@@ -114,7 +114,7 @@ export default function LinksEditor({ w, links, saved, siteHidden, order, origin
 
             <button type="button" className="db-links-toggle" aria-expanded={open === i} onClick={() => { setOpen(open === i ? null : i); setSorting(false); }}>
               <span className="db-links-sum">
-                <span><Icon name="venues" size={14} />{l.only ? `${w[l.only].label} only` : "Ceremony & Reception"}</span>
+                <span><Icon name="venues" size={14} />{l.only ? `${w[l.only].label} only` : "Venue & Programme"}</span>
                 <span><Icon name="layout" size={14} />{shown} of {sections.length} sections</span>
                 {rsvpOn && <span><Icon name="rsvp" size={14} />{rsvpLabel(l.rsvp)}</span>}
               </span>

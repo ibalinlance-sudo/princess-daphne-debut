@@ -4,7 +4,10 @@
 // and singles are centred. Only Approved people are shown.
 import { siteEntourage, customGroups, type Group as GroupKey } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
+import Words from "./Words";
 import Photo from "./Photo";
+import SectionDeco from "./SectionDeco";
+import SeaBubbles from "./SeaBubbles";
 
 type Col = { title?: string; names: string[] };
 
@@ -90,6 +93,20 @@ function Crew({ title, people }: { title: string; people: { name: string; part?:
   );
 }
 
+/** A long list such as the 18 Kings’ Tridents: its number as a large gold numeral, the name, what they bring, then the people. */
+function Eighteen({ title, note, names }: { title: string; note?: string; names: string[] }) {
+  const [, count, name] = title.match(/^(\d+)\s+(.+)$/) ?? [null, "", title];
+  return (
+    <div className="ent-row ent-eighteen reveal">
+      <header className="ent-court">
+        <h3>{count && <span className="ent-count">{count} </span>}<span className="ent-court-name">{name}</span></h3>
+        {note && <p className="ent-note">{note}</p>}
+      </header>
+      <Names names={names} />
+    </div>
+  );
+}
+
 function Single({ col }: { col: Col }) {
   return (
     <div className="ent-row ent-single reveal">
@@ -121,11 +138,13 @@ export default function Entourage() {
   // bearers: Bible, Ring, Coin first (in that order), then any other bearer title
   const bearerTitles = [...new Set([...BEARER_ORDER, ...g.bearers.map((m) => m.sub ?? "Bearer")])];
   const bearers: Col[] = bearerTitles.map((t) => ({ title: t, names: g.bearers.filter((m) => (m.sub ?? "Bearer") === t).map((m) => m.invite.name) }));
-  const extra = customGroups(g.custom, wedding.customRoles).map((c) => ({ title: c.label, names: c.members.map((m) => m.invite.name) }));
+  const extra = customGroups(g.custom, wedding.customRoles).map((c) => ({ title: c.label, note: wedding.customRoles.find((r) => r.label.trim() === c.label)?.note, names: c.members.map((m) => m.invite.name) }));
   const chunks = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
   return (
     <section id="entourage" className="sec-dark ent-sec">
+      <SectionDeco spots={["bl", "br"]} frame={false} />
+      <SeaBubbles />
       <div className="ent-hero">
         <div className="bg-photo kenburns"><Photo name="entourage" alt="" /></div>
         <div className="shade" />
@@ -133,7 +152,7 @@ export default function Entourage() {
       <div className="section entourage">
         <div className="container ent-wrap">
           <header className="ent-head reveal">
-            <h2 className="ent-heading">The Entourage</h2>
+            <Words as="h2" k="entourage.title" className="ent-heading" />
             {wedding.entourageFamilies && <p className="ent-families">{wedding.entourageFamilies}</p>}
           </header>
 
@@ -150,7 +169,8 @@ export default function Entourage() {
           <Pair left={{ title: "Groomsmen", names: names("groomSquad") }} right={{ title: "Bridesmaids", names: names("brideSquad") }} />
           {chunks(bearers.filter((b) => b.names.length), 3).map((row, i) => <Trio key={`b${i}`} cols={row} />)}
           {g.flowerGirls.length > 0 && <Single col={{ title: "Flower Girls", names: names("flowerGirls") }} />}
-          {chunks(extra, 3).map((row, i) => <Trio key={`x${i}`} cols={row} />)}
+          {chunks(extra.filter((c) => c.names.length <= 8), 2).map((row, i) => <Trio key={`x${i}`} cols={row} />)}
+          {extra.filter((c) => c.names.length > 8).map((c) => <Eighteen key={c.title} {...c} />)}
           {crew.map((c) => <Crew key={c.title} title={c.title} people={c.people} />)}
         </div>
       </div>

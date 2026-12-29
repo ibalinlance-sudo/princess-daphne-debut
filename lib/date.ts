@@ -1,3 +1,4 @@
+import { say } from "./words";
 import { linkParam, type Wedding } from "./wedding";
 
 export const weddingDate = (w: Wedding) => new Date(w.dateISO);
@@ -17,17 +18,17 @@ const utcStamp = (d: Date) =>
 
 function eventRange(w: Wedding) {
   const start = new Date(weddingDate(w).getTime() - 30 * 60 * 1000); // call time: 30 min before ceremony
-  // a link for one part of the day ends with that part
-  const own = w.page?.only ? Date.parse(w.endISO) : NaN;
+  const own = Date.parse(w.endISO); // the end set in the dashboard (a link for one part of the day ends with that part)
   const end = own > start.getTime() ? new Date(own) : new Date(weddingDate(w).getTime() + (w.page?.only ? 3 : 8) * 60 * 60 * 1000);
   return { start, end };
 }
 
-const eventTitle = (w: Wedding) => `${w.groom} & ${w.bride}'s Wedding`;
+const eventTitle = (w: Wedding) => say(w, "calendar.title");
 const eventDetails = (w: Wedding) => w.page?.only
   ? `${w.ceremony.label}: ${w.ceremony.name}${w.ceremony.address ? `, ${w.ceremony.address}` : ""} (${w.ceremony.time})`
-  :
-  `Ceremony: ${w.ceremony.name}, ${w.ceremony.address} (${w.ceremony.time})\nReception: ${w.reception.name}${w.reception.address ? ", " + w.reception.address : ""} (${w.reception.time})`;
+  : w.ceremony.name === w.reception.name && w.ceremony.time === w.reception.time
+  ? `${w.reception.label}: ${w.reception.name}, ${w.reception.address} (${w.reception.time})`
+  : `Ceremony: ${w.ceremony.name}, ${w.ceremony.address} (${w.ceremony.time})\nReception: ${w.reception.name}${w.reception.address ? ", " + w.reception.address : ""} (${w.reception.time})`;
 
 export function googleCalendarUrl(w: Wedding) {
   const { start, end } = eventRange(w);
@@ -77,13 +78,13 @@ export function buildIcs(w: Wedding) {
   const { start, end } = eventRange(w);
   const esc = (s: string) => s.replace(/[,;\\]/g, (c) => "\\" + c).replace(/\r?\n/g, "\\n");
   return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//wedding//invite//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//debut//invite//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${utcStamp(start)}-wedding@invite`, `DTSTAMP:${utcStamp(new Date())}`,
+    `UID:${utcStamp(start)}-debut@invite`, `DTSTAMP:${utcStamp(new Date())}`,
     `DTSTART:${utcStamp(start)}`, `DTEND:${utcStamp(end)}`,
     `SUMMARY:${esc(eventTitle(w))}`, `DESCRIPTION:${esc(eventDetails(w))}`,
     `LOCATION:${esc(`${w.ceremony.name}, ${w.ceremony.address}`)}`,
-    "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Wedding tomorrow", "END:VALARM",
+    "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Debut tomorrow", "END:VALARM",
     "END:VEVENT", "END:VCALENDAR",
   ].map(fold).join("\r\n") + "\r\n";
 }
@@ -94,7 +95,7 @@ export const icsUrl = (w: Wedding) => `/api/calendar${linkParam(w)}`;
 // Desktop: save the file straight from the page (opens in Calendar / Outlook from the downloads).
 export function downloadIcs(w: Wedding) {
   const url = URL.createObjectURL(new Blob([buildIcs(w)], { type: "text/calendar;charset=utf-8" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: "wedding.ics" });
+  const a = Object.assign(document.createElement("a"), { href: url, download: "princess-daphne-debut.ics" });
   document.body.appendChild(a);
   a.click();
   a.remove();

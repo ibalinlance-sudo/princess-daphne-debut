@@ -10,10 +10,10 @@ import path from 'path';
 const EXTS = ['jpg', 'jpeg', 'png', 'webp'];
 const find = (dir, n) => {
   for (const ext of EXTS) {
-    const file = `${dir}/couples (${n}).${ext}`;
+    const file = `${dir}/debut (${n}).${ext}`;
     if (fs.existsSync(file)) return file;
   }
-  console.error(`Missing photo: ${dir}/couples (${n}).{${EXTS.join(',')}}`);
+  console.error(`Missing photo: ${dir}/debut (${n}).{${EXTS.join(',')}}`);
   process.exit(1);
 };
 const M = (n) => find('public/images/portrait', n);
@@ -21,24 +21,20 @@ const D = (n) => find('public/images/landscape', n);
 const log = (f) => console.log(f, Math.round(fs.statSync(f).size / 1024) + 'K');
 
 // name -> { m: mobile (portrait) source, d: desktop (landscape) source }
-// Page order: hero → save the date → (film, playlist, story) → venues → stay → explore → dress code → entourage →
-// gallery → snap & share (collage c1–c6) → invitation → rsvp → wishes (gallery) → faqs → thanks.
-// A photo never repeats within a section or in the section right after it. Same-moment pairs:
-// P1/L5, P3/L7, P4/L9, P8/L8, P9/L2, P2/L1, P5·P6/L6; L3, L4 (barong & filipiniana), P7, P10 stand alone.
+// Available: 8 portraits (P1–P8) and 2 landscapes (L1 close-up, L2 full gown on the stairs), so photos repeat.
+// Neighbouring sections and gallery prints use different photos where possible.
 const MAP = {
-  hero:      { m: M(4), d: D(9) },   // the embrace (slides: lib/wedding.ts heroSlides)
-  savedate:  { m: M(3), d: D(7) },   // piggyback laugh
-  ceremony:  { d: D(2) },            // white arch / colonnade
-  reception: { d: D(8) },            // twirl on the lawn
-  dresscode: { m: M(10), d: D(4) },  // dressed up; barong & filipiniana
-  entourage: { m: M(7), d: D(5) },
-  rsvp:      { m: M(6), d: D(7) },
-  thanks:    { m: M(1), d: D(5) },
-  card:      { d: D(3) },            // opening card
-  // gallery (none of these are in entourage, the section before, or in collage c1–c6 shown by Snap & Share after it)
-  g1: { m: M(1) }, g2: { d: D(9) }, g3: { m: M(9) }, g4: { d: D(3) },
-  g5: { m: M(3) }, g6: { d: D(6) }, g7: { m: M(8) }, g8: { d: D(1) },
-  g9: { m: M(4) }, g10: { d: D(2) }, g11: { m: M(2) }, g12: { d: D(4) },
+  hero:      { m: M(4), d: D(2) },   // sea princess; stairs
+  savedate:  { m: M(3), d: D(1) },
+  ceremony:  { d: D(2) },
+  dresscode: { m: M(1), d: D(2) },
+  entourage: { m: M(7), d: D(1) },
+  rsvp:      { m: M(2), d: D(2) },
+  thanks:    { m: M(5), d: D(1) },
+  card:      { d: D(1) },            // opening card
+  g1: { m: M(1) }, g2: { d: D(1) }, g3: { m: M(4) }, g4: { d: D(2) },
+  g5: { m: M(3) }, g6: { d: D(1) }, g7: { m: M(8) }, g8: { d: D(2) },
+  g9: { m: M(5) }, g10: { d: D(1) }, g11: { m: M(2) }, g12: { d: D(2) },
 };
 
 const out = 'public/images';
@@ -53,9 +49,8 @@ for (const [name, src] of Object.entries(MAP)) {
   }
 }
 
-// Small prints for the opening-screen collage (c1..c12). c1–c6 also show in Snap & Share (after the gallery), so
-// they stay out of the gallery; none repeat the opening card (L4) or envelope photos (P1, P6, P9).
-const THUMBS = [M(5), D(13), M(7), D(5), M(10), D(8), M(3), D(3), D(6), D(2), M(4), D(1)];
+// Small prints for the opening-screen collage (c1..c12); c1–c6 also show in Snap & Share.
+const THUMBS = [M(5), D(2), M(7), D(1), M(4), M(6), M(3), M(8), D(2), M(1), D(1), M(2)];
 for (const [i, file] of THUMBS.entries()) {
   const dest = path.join(out, `c${i + 1}.webp`);
   await sharp(file).rotate().resize({ width: 520, withoutEnlargement: true }).webp({ quality: 70 }).toFile(dest);
@@ -79,30 +74,39 @@ await webp(`${dec}/envelope.png`, `${dec}/envelope-deco.webp`, 900, 82, true);
 fs.mkdirSync('public/images/details', { recursive: true });
 await webp(`${dec}/Vintage Watercolor Rose Botanical Pattern.png`, 'public/images/details/envelope-liner.webp', 1000, 78);
 // aged parchment behind the light sections
+await webp('public/images/details/reception.png', 'public/images/details/reception.webp', 1411, 80); // the venue
 await webp('public/images/details/background.png', 'public/images/details/background.webp', 1200, 78);
 
-// wax seal, couple name (brown lettering + a white copy for dark photos), monogram mask.
+// wax seal, name lettering (its own gold + a brighter copy for dark water), monogram mask.
 // Sources may be gone once the WebPs are made: the existing WebP/PNG outputs are then kept as they are.
-const coupleName = [`${mono}/couplenamadisplay.png`, `${mono}/coupleName.png`, `${mono}/couplename.png`].find((f) => fs.existsSync(f));
+const coupleName = [`${mono}/debutant name.png`, `${mono}/couplenamadisplay.png`, `${mono}/coupleName.png`, `${mono}/couplename.png`].find((f) => fs.existsSync(f));
 await webp(`${mono}/seal.png`, `${mono}/seal.webp`, 560, 85, true);
 if (coupleName) {
   await webp(coupleName, `${mono}/couple-name.webp`, 1400, 88, true);
-  const trimmed = await sharp(coupleName).trim().resize({ width: 1400 }).toBuffer();
-  const alpha = await sharp(trimmed).extractChannel(3).toBuffer();
-  const { width, height } = await sharp(trimmed).metadata();
-  await sharp({ create: { width, height, channels: 3, background: '#ffffff' } }).joinChannel(alpha)
+  // The copy for dark water: the antique gold is lifted to champagne and its hairlines made a touch fuller;
+  // flowers, ribbons and pearls keep their own colours.
+  const { data, info } = await sharp(coupleName).trim().resize({ width: 1400 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const gold = Buffer.alloc(width * height);
+  for (let p = 0; p < gold.length; p++) {
+    const [r, g, b, a] = data.subarray(p * 4, p * 4 + 4);
+    const warm = r > g && g > b && (r - b) > 28 && (g - b) > (r - g) * 0.9; // yellow-gold, not pink or coral
+    if (!warm && !(r < 120 && r > b)) continue; // the darkest edges of the gold count too
+    gold[p] = a;
+    const l = Math.min(1, ((r * 0.3 + g * 0.59 + b * 0.11) / 255) * 1.15) ** 1.05;
+    data[p * 4] = Math.min(255, 208 + 60 * l); data[p * 4 + 1] = Math.min(255, 146 + 118 * l); data[p * 4 + 2] = Math.min(255, 48 + 190 * l);
+  }
+  const fuller = await sharp(gold, { raw: { width, height, channels: 1 } }).blur(2.2).linear(3.2, -40).toColourspace('b-w').raw().toBuffer();
+  const under = await sharp({ create: { width, height, channels: 3, background: '#f6dc9c' } }).joinChannel(fuller, { raw: { width, height, channels: 1 } }).png().toBuffer();
+  await sharp(under).composite([{ input: data, raw: { width, height, channels: 4 } }])
     .webp({ quality: 88, alphaQuality: 90 }).toFile(`${mono}/couple-name-light.webp`);
   log(`${mono}/couple-name-light.webp`);
 }
-let monoTrim;
-if (fs.existsSync(`${mono}/monogram.png`)) {
-  monoTrim = await sharp(`${mono}/monogram.png`).trim().toBuffer();
-  await sharp(monoTrim).resize({ width: 640 }).png({ compressionLevel: 9 }).toFile(`${mono}/monogram-web.png`);
-  log(`${mono}/monogram-web.png`);
-} else monoTrim = await sharp(`${mono}/monogram-web.png`).trim().toBuffer();
+await webp(`${mono}/monogram.png`, `${mono}/monogram-web.webp`, 640, 88, true);
+const monoTrim = await sharp(fs.existsSync(`${mono}/monogram.png`) ? `${mono}/monogram.png` : `${mono}/monogram-web.webp`).trim().toBuffer();
 
-// ───────── icons: brown monogram on parchment ─────────
-const BLUSH = '#f4ebdb';
+// ───────── icons: the pearl shell on deep sea ─────────
+const BLUSH = '#0a3f56';
 const icon = async (size, pad) => {
   const inner = Math.round(size * (1 - pad * 2));
   const m = await sharp(monoTrim).resize(inner, inner, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();

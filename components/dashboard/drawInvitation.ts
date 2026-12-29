@@ -1,7 +1,8 @@
 // Draws the printable invitation: the card from the opening's envelope (photo, monogram, details), with a QR code to the
 // main page in its lower part. Half-letter size, 5.5 × 8.5 in. Keep it in step with .env-card in app/globals.css.
+import { say } from "@/lib/words";
 import qrcode from "qrcode-generator";
-import { defaultWedding, type Wedding } from "@/lib/wedding";
+import { honoree, defaultWedding, type Wedding } from "@/lib/wedding";
 import { weekdayOf } from "@/lib/date";
 
 const W = 1500, H = 2318, CX = W / 2, U = W / 100; // U = 1% of the card's width, like the card's --cq
@@ -80,7 +81,7 @@ async function drawInvitation(w: Wedding, url: string, scale: number): Promise<H
   if (names) {
     const s = Math.min((62 * U) / names.width, 285 / names.height);
     g.drawImage(names, CX - (names.width * s) / 2, 1218 - (names.height * s) / 2, names.width * s, names.height * s);
-  } else line(`${w.groom} & ${w.bride}`, 1250, 8 * U);
+  } else line(`${honoree(w)}`, 1250, 8 * U);
 
   // weekday | day | month and year
   line(weekdayOf(w).toUpperCase(), 1467, 36, { color: WINE, space: 6, x: CX - 240, max: 270 });
@@ -110,7 +111,7 @@ async function drawInvitation(w: Wedding, url: string, scale: number): Promise<H
     g.strokeStyle = fade; g.lineWidth = 2; g.beginPath(); g.moveTo(a, mid); g.lineTo(b, mid); g.stroke();
     g.save(); g.translate(a, mid); g.rotate(Math.PI / 4); g.fillStyle = OLIVE; g.fillRect(-6, -6, 12, 12); g.restore();
   }
-  line("Scan the QR code to open our invitation", y + side + 46, 2.6 * U, { font: body, style: "italic 400", color: OLIVE });
+  line(say(w, "card.qr"), y + side + 46, 2.6 * U, { font: body, style: "italic 400", color: OLIVE });
   line(o.cardClosing, 2236, 4.1 * U, { font: script, color: WINE });
   line(o.showHashtag !== false ? w.hashtag : "", 2278, 1.9 * U, { color: OLIVE, space: 4 });
   return cv;

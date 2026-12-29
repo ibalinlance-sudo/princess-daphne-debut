@@ -134,7 +134,7 @@ export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HT
                 {!options.length && (
                   <div className="rf-none">
                     <strong>We couldn’t find “{q.trim()}”</strong>
-                    <span>Try just your first or last name, spelled as on your invitation. If you still can’t find it, please message the couple and they’ll sort it out.</span>
+                    <span>Try just your first or last name, spelled as on your invitation. If you still can’t find it, please message us and they’ll sort it out.</span>
                   </div>
                 )}
               </>

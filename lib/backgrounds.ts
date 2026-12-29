@@ -46,12 +46,12 @@ export const isPicture = (src: string | undefined): src is string => !!src && PI
 type Look = "paper" | "cream" | "burgundy" | "olive" | "dusk" | "photo";
 /** The original designs, as a base colour (used under a pattern when no colour is chosen) and a likeness for the dashboard. */
 export const LOOKS: Record<Look, { color: string; css: string }> = {
-  paper: { color: "#fdf3e6", css: `url("/images/details/background.webp") center / cover, #fdf3e6` },
-  cream: { color: "#fbe9d8", css: "#fbe9d8" },
-  burgundy: { color: "#7c1734", css: `linear-gradient(rgba(110,16,42,.8), rgba(110,16,42,.8)), url("/images/details/playlist-bg.webp") center top / 320px, #7c1734` },
-  olive: { color: "#5d5f16", css: "radial-gradient(ellipse 90% 80% at 50% 45%, #878b20, #5d5f16 55%, #35370d)" },
-  dusk: { color: "#4b4d12", css: "var(--dusk-bg)" },
-  photo: { color: "#656818", css: "#656818" },
+  paper: { color: "#eff6f9", css: "#eff6f9" },
+  cream: { color: "#e4f0f5", css: "#e4f0f5" },
+  burgundy: { color: "#1a576e", css: `linear-gradient(rgba(22, 75, 94,.8), rgba(22, 75, 94,.8)), #1a576e` },
+  olive: { color: "#124459", css: "radial-gradient(ellipse 90% 80% at 50% 45%, #a98635, #124459 55%, #0b2834)" },
+  dusk: { color: "#0f3749", css: "var(--dusk-bg)" },
+  photo: { color: "#144a62", css: "#144a62" },
 };
 /** text: words lying straight on the background. cards: see-through cards, made solid on a dark colour.
  *  shade: the veil over the photo. kind "tint" = the photo fills the section, so the colour is only a tint over it. */
@@ -66,11 +66,11 @@ const OWN: Record<string, Omit<Part, "key" | "label" | "anchor">> = {
   video: { look: "olive", text: `${HEAD},.vid-cap` },
   playlist: { look: "burgundy", photo: "playlist", text: `${HEAD},.pl-intro`, shade: [".pl-hero .shade", "banner"] },
   story: { look: "dusk", flowers: true, text: `${HEAD},.story-intro`, wide: ".story-when,.story-title,.story-body" },
-  venues: { look: "paper", photo: "schedule", flowers: true, text: `.sec-head .eyebrow,.sec-head .title,.sec-head .title em,.sec-head .rule,.tl-time,.tl-label,.tl-place,.tl-note,.tl-icon`, shade: [".sched-hero .shade", "banner"] },
+  venues: { look: "paper", photo: "schedule", flowers: true, text: `.sec-head .eyebrow,.sec-head .title,.sec-head .title em,.sec-head .rule`, shade: [".sched-hero .shade", "banner"] },
   stay: { look: "burgundy", photo: "stay", text: `${HEAD},.stay-intro,.stay-foot`, shade: [".dress-hero .shade", "banner"] },
   explore: { look: "paper", text: `${HEAD},.stay-intro` },
   dresscode: { look: "paper", photo: "dresscode", text: `${HEAD},.dress-sub,.dress-kind,.dress-note,.dress-guide figcaption,.motif-name,.look-title,.look-text,.look-note`, cards: ".dress-rules,.acc-item", shade: [".dress-hero .shade", "banner"] },
-  entourage: { look: "burgundy", photo: "entourage", text: ".ent-heading,.ent-families,.ent-role,.ent-names li,.ent-part", shade: [".ent-hero .shade", "banner"] },
+  entourage: { look: "burgundy", photo: "entourage", text: ".ent-heading,.ent-families,.ent-role,.ent-count,.ent-court-name,.ent-note,.ent-names li,.ent-part", shade: [".ent-hero .shade", "banner"] },
   gallery: { look: "paper", flowers: true, text: `${HEAD},.gal-tag-hint,.gal-tag-name,.gal-tag-copy` },
   snap: { look: "olive", text: ".snap-eyebrow,.snap-title,.snap-intro", shade: [".snap-shade", "veil"] },
   moments: { look: "burgundy", text: ".mo-eyebrow,.mo-title,.mo-intro,.mo-orn,.mo-count" },
@@ -95,7 +95,7 @@ const light = (hex: string) => {
 };
 const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 const alpha = (hex: string, a: number) => hex + Math.round(Math.min(1, Math.max(0, a)) * 255).toString(16).padStart(2, "0");
-const ON_DARK = { title: "#fffaf5", text: "#fbf0ea" }, ON_LIGHT = { title: "#2f2115", text: "#3f2f20" };
+const ON_DARK = { title: "#f9fcfd", text: "#f1f7fa" }, ON_LIGHT = { title: "#18242c", text: "#21333e" };
 export const isDark = (color: string) => contrast(color, ON_DARK.text) >= contrast(color, ON_LIGHT.text);
 
 /** Everything needed to draw a section's background, or null while it keeps its original design. */
@@ -107,7 +107,7 @@ export function bgLook(part: Part, bg: SectionBg | undefined) {
   if (!chosen && !drawn && !picture) return null;
   const color = (chosen ? bg.color! : LOOKS[part.look].color).toLowerCase();
   const dark = isDark(color);
-  const ink = HEX.test(bg.ink ?? "") ? bg.ink! : dark ? "#f4e0aa" : "#9a5a4c";
+  const ink = HEX.test(bg.ink ?? "") ? bg.ink! : dark ? "#f4e0aa" : "#2888ab";
   const size = num(bg.size, BG_LIMITS.size, 100) / 100;
   const strength = num(bg.strength, BG_LIMITS.strength, drawn ? 20 : 30) / 100;
   let layers = "";
@@ -153,7 +153,7 @@ export function backgroundsCss(all: Backgrounds | undefined): string {
       out.push(`${id}{position:relative;isolation:isolate${full ? "" : `;padding-top:calc(${BANNER_H} * .74)`}}`);
       out.push(`${id}::before{content:"";display:block;position:absolute;inset:0${full ? "" : ` 0 auto;height:${BANNER_H}`};z-index:-1;pointer-events:none;opacity:1;mix-blend-mode:normal;-webkit-mask:${mask};mask:${mask};background:${paintPhoto(photo.m)}}`);
       if (photo.d !== photo.m) out.push(`@media(min-width:760px){${id}::before{background:${paintPhoto(photo.d)}}}`);
-      rule(".snap-bg,.wd-cols,.wishes-veil,.sdeco-wash,.gr-glow,.mo-head::before", "display:none"); // backgrounds that would cover the photo
+      rule(".sea-film,.snap-bg,.wd-cols,.wishes-veil,.sdeco-wash,.gr-glow,.mo-head::before", "display:none"); // backgrounds that would cover the photo
     };
     if (!look) { addPhoto(); continue; }
     const { color, dark, words } = look;
@@ -162,6 +162,7 @@ export function backgroundsCss(all: Backgrounds | undefined): string {
       out.push(`${id}::before,${id} .sdeco-wash,${id} .gr-glow,${id} .mo-head::before{display:none}`); // washes painted for the original colour
     }
     addPhoto();
+    if (part.key === "invitation") rule(".sea-film", "display:none"); // the chosen background instead of the moving sea
     if (part.shade) {
       const [sel, how] = part.shade;
       rule(sel, `background:${how === "banner" ? bannerShade(color) : how === "tint" ? tintShade(color)
@@ -170,7 +171,7 @@ export function backgroundsCss(all: Backgrounds | undefined): string {
     }
     if (part.key === "thanks") rule(".thanks-inner", `background:${alpha(color, 0.8)}`);
     if (part.key === "footer") rule(".footer-bottom", "background:rgba(0,0,0,.12)");
-    if (part.cards && dark) rule(part.cards, "background:rgba(255,253,250,.95)");
+    if (part.cards && dark) rule(part.cards, "background:rgba(249, 252, 253,.95)");
     const paint = (list: string) => {
       const shadow = dark ? "" : ";text-shadow:none";
       const sels = list.split(",");

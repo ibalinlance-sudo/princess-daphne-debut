@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
+import { honoree } from "@/lib/wedding";
 import { useWedding } from "./WeddingProvider";
+import Words, { useSay } from "./Words";
 import Monogram from "./Monogram";
 import FindTableSeat, { type SeatLayout } from "./FindTableSeat";
 
@@ -23,6 +25,7 @@ function Bold({ name, q }: { name: string; q: string }) {
 /** "Find your table": type a name, pick it from the suggestions, see the table big and clear. */
 export default function FindTable() {
   const w = useWedding();
+  const say = useSay();
   const [q, setQ] = useState("");
   const [res, setRes] = useState<{ matches: Match[]; suggestions: Match[] } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -93,12 +96,12 @@ export default function FindTable() {
       <div className={`ft-card ${guest ? "has-guest" : ""}`}>
         <span className="ft-frame" aria-hidden />
         <Monogram />
-        <p className="ft-eyebrow">Welcome to our celebration</p>
-        <h1 className="ft-title">Find your table</h1>
+        <Words k="table.eyebrow" className="ft-eyebrow" />
+        <h1 className="ft-title">{say("table.title")}</h1>
 
         {!guest ? (
           <>
-            <p className="ft-lead">Start typing your name, then tap it.</p>
+            <Words k="table.lead" className="ft-lead" />
             {last && !q && (
               <button type="button" className="ft-last" onClick={() => pick({ name: last, table: "", guests: 1 })} disabled={!!opening}>
                 <span className="ft-ini" aria-hidden>{initials(last)}</span>
@@ -153,28 +156,28 @@ export default function FindTable() {
               <span className="ft-orn" aria-hidden><i /><b>✦</b><i /></span>
               {guest.table ? (
                 <>
-                  <p className="ft-label">You are seated at</p>
+                  <Words k="table.seated" className="ft-label" />
                   <p className="ft-table">{guest.table}</p>
                   <p className="ft-party">{guest.guests > 1 ? `Party of ${guest.guests} · seated together` : "A seat reserved for you"}</p>
                   {!!guest.layout?.mine.length && <FindTableSeat layout={guest.layout} table={guest.table} />}
                   {!!guest.mates.length && (
                     <div className="ft-mates">
                       <span className="ft-orn" aria-hidden><i /><b>❦</b><i /></span>
-                      <p className="ft-label">Sharing your table</p>
+                      <Words k="table.mates" className="ft-label" />
                       <ul>{guest.mates.map((n) => <li key={n}>{n}</li>)}</ul>
                     </div>
                   )}
                 </>
               ) : (
-                <p className="ft-tba">Your seat is still being arranged.<br />Please approach one of our ushers. They&apos;ll take you there.</p>
+                <Words k="table.none" className="ft-tba" />
               )}
             </div>
             <button type="button" className="ft-again" onClick={reset}>Not you? Search another name</button>
           </div>
         )}
 
-        {w.seating?.note && <p className="ft-note">{w.seating.note}</p>}
-        <p className="ft-sign">{w.groom} <span>&amp;</span> {w.bride}</p>
+        <Words k="table.note" className="ft-note" />
+        <p className="ft-sign">{honoree(w)}</p>
       </div>
     </main>
   );

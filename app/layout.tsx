@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { honoreeFull, honoree } from "@/lib/wedding";
 import { Cormorant_Garamond, EB_Garamond, Pinyon_Script } from "next/font/google";
 import { getContent } from "@/lib/content";
-import { shareMeta, siteUrl } from "@/lib/seo";
+import { say } from "@/lib/words";
+import { publicUrl, shareMeta } from "@/lib/seo";
 import { themeCss } from "@/lib/theme";
 import { backgroundsCss } from "@/lib/backgrounds";
 import "./globals.css";
@@ -12,21 +14,22 @@ const script = Pinyon_Script({ subsets: ["latin"], weight: "400", variable: "--f
 
 export async function generateMetadata(): Promise<Metadata> {
   const w = await getContent();
-  const couple = `${w.groom} & ${w.bride}`;
+  const couple = `${honoree(w)}`;
+  const base = await publicUrl();
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(base),
     applicationName: couple,
-    keywords: [...new Set([couple, `${w.groom} and ${w.bride}`, `${w.bride} and ${w.groom}`, `${w.groomFull} and ${w.brideFull}`, `${w.groom} and ${w.bride} wedding`, `${w.groomFull.split(" ").pop()} ${w.brideFull.split(" ").pop()} wedding`, "wedding", "wedding invitation", "Batangas wedding", "Alitagtag wedding", "Sefriya Farm and Orchard wedding", "garden wedding", `${w.groom} and ${w.bride} wedding invitation`, "RSVP", w.dateLabel, w.ceremony.name, w.reception.name, w.hashtag].filter(Boolean))],
+    keywords: [...new Set([couple, honoreeFull(w), `${couple} debut`, "debut invitation", "18th birthday", say(w, "hero.eyebrow"), "under the sea debut", "Talisay City debut", "RSVP", w.dateLabel, w.reception.name].filter(Boolean))],
     authors: [{ name: couple }],
     creator: couple,
-    category: "wedding",
+    category: "event",
     appleWebApp: { capable: true, title: couple, statusBarStyle: "black-translucent" },
     formatDetection: { telephone: false, email: false, address: false },
-    ...shareMeta(w),
+    ...shareMeta(w, null, false, base),
   };
 }
 
-export const viewport: Viewport = { themeColor: "#fdf3e6", colorScheme: "light", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#062f44", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // fonts & colours chosen in the dashboard (validated in lib/theme.ts)

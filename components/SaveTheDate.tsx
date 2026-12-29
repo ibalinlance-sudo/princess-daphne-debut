@@ -4,7 +4,8 @@ import { weddingParts, googleCalendarUrl, outlookCalendarUrl, downloadIcs, icsUr
 import Photo from "./Photo";
 import { useWedding } from "./WeddingProvider";
 import { IconCalendar } from "./Icons";
-import { defaultWedding } from "@/lib/wedding";
+import Words from "./Words";
+import { honoree, defaultWedding } from "@/lib/wedding";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DOW = ["S", "M", "T", "W", "T", "F", "S"];
@@ -46,7 +47,7 @@ export default function SaveTheDate() {
     const id = setInterval(() => setSlide((i) => (i + 1) % slides.length), SLIDE_MS);
     return () => clearInterval(id);
   }, [slides.length]);
-  const alt = `${wedding.groom} and ${wedding.bride}`;
+  const alt = `${honoree(wedding)}`;
 
   return (
     <section id="save-the-date" className={`savedate ${slides.length ? "has-slides" : ""}`}>
@@ -65,8 +66,8 @@ export default function SaveTheDate() {
 
       <div className="sd-card reveal">
         <div className="sd-paper">
-          <p className="sd-title">Save the Date</p>
-          <p className="sd-sub">for the wedding of {wedding.groom} &amp; {wedding.bride}</p>
+          <Words k="savedate.title" className="sd-title" />
+          <Words k="savedate.sub" className="sd-sub" />
 
           <div className="sd-date" aria-label={`${weekdayOf(wedding)}, ${MONTHS[month]} ${day}, ${year}`}>
             <span className="sd-month">{MONTHS[month]}</span>

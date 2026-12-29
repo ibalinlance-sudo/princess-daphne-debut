@@ -99,3 +99,20 @@ export async function uploadFont(file: File, mimeType: string): Promise<string> 
   }
   return data.url as string;
 }
+
+/** Uploads a short MP4 as it is (the moving background). */
+export async function uploadVideo(file: File): Promise<string> {
+  if (file.type !== "video/mp4" && !/\.mp4$/i.test(file.name)) throw new Error("Please choose an MP4 video.");
+  if (file.size > 4 * 1024 * 1024) throw new Error("The video is larger than 4 MB. Make it shorter or smaller, or paste a link to it.");
+  const res = await fetch("/api/admin/upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: file.name, mimeType: "video/mp4", data: await blobToBase64(file) }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) {
+    const old = /not allowed/i.test(String(data.error));
+    throw new Error(old ? "Your Google Apps Script doesn’t accept videos yet. Paste the new google-apps-script/Code.gs and redeploy it (New version)." : data.error || `Upload failed (${res.status})`);
+  }
+  return data.url as string;
+}

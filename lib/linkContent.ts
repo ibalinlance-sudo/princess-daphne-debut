@@ -1,6 +1,6 @@
 // What a custom link shows: the site's content cut down to the choices made for that link (dashboard → Custom Links).
 // Runs on the server before the content is sent, so what is left out never reaches the guest's browser.
-import { slugify, type Wedding } from "./wedding";
+import { honoree, slugify, type Wedding } from "./wedding";
 import { weekdayOf } from "./date";
 import { findLink, showsPart, type PageLink } from "./links";
 import type { SectionKey } from "./sections";
@@ -110,7 +110,7 @@ export function applyLink<T extends Wedding>(site: T, link: PageLink): T {
     if (only === "ceremony") w.endISO = starts ? site.dateISO.replace(/T\d{2}:\d{2}/, `T${starts}`) : "";
     o.cardNote = "";
     o.showReception = false;
-    w.meta.description = `${w.groom} & ${w.bride} joyfully invite you to their wedding ${only} on ${weekdayOf(w)}, ${w.dateLabel}${chosen.time ? `, ${chosen.time}` : ""}${chosen.name ? ` at ${chosen.name}` : ""}.`;
+    w.meta.description = `${honoree(w)} joyfully invites you to the ${only} on ${weekdayOf(w)}, ${w.dateLabel}${chosen.time ? `, ${chosen.time}` : ""}${chosen.name ? ` at ${chosen.name}` : ""}.`;
   }
   w.page = { slug: link.slug, only, off: (link.off ?? []).filter((k) => /^(envelope|hero)\//.test(k)) };
   return w;

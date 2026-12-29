@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { findInvite, slugify, type Invite, type Wedding } from "@/lib/wedding";
+import { honoree, findInvite, slugify, type Invite, type Wedding } from "@/lib/wedding";
 import { slotOf, statusOf, type Group } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
 import LetterMessage from "./LetterMessage";
+import { rich, useSay } from "./Words";
 import { firstName } from "./RsvpFinder";
 
 type NoteKey = keyof Wedding["letter"]["notes"];
@@ -18,6 +19,7 @@ const NOTE_FOR: Record<Group, NoteKey> = {
 // Shown only when the URL has ?to=<slug>, e.g. /?to=orlando-balbuena
 export default function PersonalLetter() {
   const wedding = useWedding();
+  const say = useSay();
   const [invite, setInvite] = useState<Invite>();
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState<"approved" | "declined">();
@@ -48,7 +50,7 @@ export default function PersonalLetter() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "We couldn’t save your answer. Please try again.");
       setInvite({ ...invite, status: a, respondedAt: data.respondedAt });
-      // a yes: invite them to leave a few words for the couple (once the thank-you has settled in)
+      // a yes: invite them to leave a few words for Daphne (once the thank-you has settled in)
       if (a === "approved" && !msgSent) setTimeout(() => setMsgOpen(true), 1100);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "We couldn’t save your answer. Please try again.");
@@ -61,51 +63,51 @@ export default function PersonalLetter() {
     <section id="letter" className="section sec-ivory grain">
       <article className="letter reveal in">
         <Monogram />
-        <p className="letter-hello">Dear {nick},</p>
+        <p className="letter-hello">{say("letter.hello", { nickname: nick })}</p>
         {wedding.letter.lines.map((l, i) => <p key={i} className={i === 0 ? "letter-big" : ""}>{l}</p>)}
         {note && <p className="letter-note">{note}</p>}
 
         <div className={`letter-question is-${status}`}>
           {status === "pending" && (
             <p className="letter-ask">
-              Will you be <em>{invite.role}</em>?
+              {rich(say("letter.ask", { nickname: nick, role: invite.role }))}
             </p>
           )}
 
           <div className="letter-reply" aria-live="polite">
             {status === "pending" && (
               <div className="letter-actions">
-                <button className="btn btn-gold" disabled={busy} onClick={() => answer("approved")}>{busy && saving === "approved" ? "Saving…" : "Yes, I’d be honored"}</button>
-                <button className="btn btn-outline" disabled={busy} onClick={() => answer("declined")}>{busy && saving === "declined" ? "Saving…" : "Sorry, I can’t"}</button>
+                <button className="btn btn-gold" disabled={busy} onClick={() => answer("approved")}>{busy && saving === "approved" ? "Saving…" : say("letter.yes")}</button>
+                <button className="btn btn-outline" disabled={busy} onClick={() => answer("declined")}>{busy && saving === "declined" ? "Saving…" : say("letter.no")}</button>
               </div>
             )}
 
             {status === "approved" && (
               <div className="letter-thanks">
-                <p className="letter-answer">Thank you, {nick}! You just made our day.</p>
-                <p>{slot ? "Your name is now part of our entourage, and we’ve" : "We’ve"} added you to our guest list, so there’s no need to RSVP separately.</p>
-                <p>We’ll see you on <b>{wedding.dateLabel}</b> at {wedding.ceremony.name}.</p>
+                <p className="letter-answer">{say("letter.thanks", { nickname: nick })}</p>
+                <p>{slot ? say("letter.listed") : "We’ve added you to our guest list, so there’s no need to RSVP separately."}</p>
+                <p>{say("letter.see")}</p>
                 {msgSent
-                  ? <p className="letter-sent">✓ Your message is on its way to {wedding.groom} &amp; {wedding.bride}.</p>
-                  : <button className="btn btn-gold btn-sm" onClick={() => setMsgOpen(true)}>Leave a message for the couple</button>}
-                {showDress && slot && <a className="btn btn-outline btn-sm" href="#dresscode">See what to wear</a>}
-                <button className="letter-change" disabled={busy} onClick={() => answer("declined")}>Can’t make it after all?</button>
+                  ? <p className="letter-sent">✓ Your message is on its way to {honoree(wedding)}.</p>
+                  : <button className="btn btn-gold btn-sm" onClick={() => setMsgOpen(true)}>{say("letter.message")}</button>}
+                {showDress && slot && <a className="btn btn-outline btn-sm" href="#dress-code">{say("letter.dress")}</a>}
+                <button className="letter-change" disabled={busy} onClick={() => answer("declined")}>{say("letter.undoYes")}</button>
               </div>
             )}
 
             {status === "declined" && (
               <div className="letter-thanks">
-                <p className="letter-answer">We understand, {nick}.</p>
-                <p>Thank you for letting us know. You will always be part of our story.</p>
+                <p className="letter-answer">{say("letter.sorry", { nickname: nick })}</p>
+                <p>{say("letter.sorryText")}</p>
                 <div className="letter-encourage">
                   {msgSent
-                    ? <p className="letter-sent">✓ Your message is on its way to {wedding.groom} &amp; {wedding.bride}.</p>
+                    ? <p className="letter-sent">✓ Your message is on its way to {honoree(wedding)}.</p>
                     : <>
-                        <p>Even if you can’t be there, a few words from you would mean the world to us.</p>
-                        <button className="btn btn-gold btn-sm" onClick={() => setMsgOpen(true)}>Send us your wishes</button>
+                        <p>{say("letter.sorryMore")}</p>
+                        <button className="btn btn-gold btn-sm" onClick={() => setMsgOpen(true)}>{say("letter.wishes")}</button>
                       </>}
                 </div>
-                <button className="letter-change" disabled={busy} onClick={() => answer("approved")}>Changed your mind? Say yes</button>
+                <button className="letter-change" disabled={busy} onClick={() => answer("approved")}>{say("letter.undoNo")}</button>
               </div>
             )}
             {err && <p className="letter-err" role="alert">{err}</p>}
@@ -114,7 +116,7 @@ export default function PersonalLetter() {
 
         {msgOpen && <LetterMessage invite={invite} nick={nick} declined={status === "declined"} onClose={() => setMsgOpen(false)} onSent={() => setMsgSent(true)} />}
 
-        <p className="letter-sign">{wedding.letter.signoff}<br /><span>{wedding.groom} &amp; {wedding.bride}</span></p>
+        <p className="letter-sign">{wedding.letter.signoff}<br /><span>{honoree(wedding)}</span></p>
       </article>
     </section>
   );

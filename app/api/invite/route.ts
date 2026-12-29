@@ -7,7 +7,7 @@ import { slugify } from "@/lib/wedding";
 
 // Public, for the person on a personal link (?to=<slug>):
 //   { to, answer: "approved" | "declined" }  accept or decline their role (a yes also adds them to the RSVP list)
-//   { to, message }                          leave a message for the couple on their RSVP row (wishes wall)
+//   { to, message }                          leave a message for Daphne on their RSVP row (wishes wall)
 export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   const to = slugify(String(b?.to ?? "").slice(0, 160));

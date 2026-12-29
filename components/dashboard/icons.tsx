@@ -18,6 +18,7 @@ const P: Record<string, React.ReactNode> = {
   opening: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="m3 9 9 6 9-6M8 7V4h8v3" /><circle cx="12" cy="13.5" r="1.6" /></>,
   snap: <><path d="M4 8h3l2-3h6l2 3h3v11H4Z" /><circle cx="12" cy="13" r="3.5" /></>,
   drive: <><path d="M8.5 4h7l6 10.5-3.5 6h-12L2.5 14.5Z" /><path d="M8.5 4 15 15.5M15.5 4 9 15.5M2.5 14.5h13" /></>,
+  words: <><path d="M5 7V5h14v2M12 5v14M9 19h6" /></>,
   style: <><path d="M4 20 10 4h1l6 16M6.5 14h8" /><circle cx="19" cy="6" r="2.5" /></>,
   backgrounds: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 11h18M7 15l1 1 1-1-1-1zM12 15l1 1 1-1-1-1zM17 15l1 1 1-1-1-1z" /></>,
   layout: <><rect x="3" y="4" width="18" height="5" rx="1" /><rect x="3" y="11" width="18" height="4" rx="1" /><rect x="3" y="17" width="18" height="3" rx="1" /></>,

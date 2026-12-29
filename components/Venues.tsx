@@ -6,6 +6,8 @@ import { useWedding, usePhotoSlot } from "./WeddingProvider";
 import Timeline from "./Timeline";
 import Photo from "./Photo";
 import SectionDeco from "./SectionDeco";
+import SeaBubbles from "./SeaBubbles";
+import Words, { useSay } from "./Words";
 
 const SLIDE_MS = 5000;
 
@@ -69,6 +71,7 @@ type VenueInfo = ReturnType<typeof useWedding>["reception"] & { credit?: string;
 
 function Venue({ v, i }: { v: VenueInfo; i: number }) {
   const slot = usePhotoSlot(v.image);
+  const say = useSay();
   const images = v.images?.length ? v.images : [slot.d ?? slot.m].filter(Boolean) as string[];
   return (
     <article className={`venue reveal d${i + 1}`}>
@@ -92,14 +95,14 @@ function Venue({ v, i }: { v: VenueInfo; i: number }) {
           <div className="venue-map">
             <QR value={v.mapUrl} label={`QR code: directions to ${v.name}`} />
             <div className="venue-map-text">
-              <p className="venue-scan">Scan the code or</p>
+              <Words k="venues.scan" className="venue-scan" />
               <a className="venue-btn" href={v.mapUrl} target="_blank" rel="noopener noreferrer">
-                <span>Get Directions</span>
+                <span>{say("venues.button")}</span>
                 <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </a>
               <p className="venue-via">
-                opens in Google Maps
-                {v.wazeUrl && <> · or <a href={v.wazeUrl} target="_blank" rel="noopener noreferrer">open in Waze</a></>}
+                {say("venues.via")}
+                {v.wazeUrl && <>{say("venues.via") && " · or "}<a href={v.wazeUrl} target="_blank" rel="noopener noreferrer">{say("venues.waze")}</a></>}
               </p>
             </div>
           </div>
@@ -113,10 +116,10 @@ export default function Venues() {
   const wedding = useWedding();
   const { ceremony, reception } = wedding;
   // same place for both: one card, "Ceremony & Reception", with the photos of both (no repeats)
-  const same = !!ceremony.name.trim() && ceremony.name.trim() === reception.name.trim();
+  const same = ceremony.name.trim() === reception.name.trim();
   const only = wedding.page?.only; // a custom link for one part of the day
   const venues: VenueInfo[] = only ? [ceremony] : same
-    ? [{ ...ceremony, label: `${ceremony.label} & ${reception.label}`, images: [...new Set([...(ceremony.images ?? []), ...(reception.images ?? [])])] }]
+    ? [{ ...ceremony, label: ceremony.label === reception.label ? reception.label : `${ceremony.label} & ${reception.label}`, images: [...new Set([...(ceremony.images ?? []), ...(reception.images ?? [])])] }]
     : [ceremony, reception];
 
   return (
@@ -124,8 +127,8 @@ export default function Venues() {
       <SectionDeco spots={["tl", "br", "mr", "ml"]} />
       <div className="container">
         <header className="sec-head reveal">
-          <p className="eyebrow">The Wedding Day</p>
-          <h2 className="title">{only ? ceremony.label : <>Ceremony &amp; Reception</>}</h2>
+          <Words k="venues.eyebrow" className="eyebrow" />
+          {only ? <h2 className="title">{ceremony.label}</h2> : <Words as="h2" k="venues.title" className="title" />}
           <div className="rule" />
         </header>
 
@@ -137,13 +140,14 @@ export default function Venues() {
 
       {wedding.schedule.length > 0 && (
         <div className="schedule">
+          <SeaBubbles tone="light" />
           {/* full-width landscape photo, faded into the page at the top and the bottom, the heading over its foot */}
           <div className="sched-hero">
             <div className="bg-photo"><Photo name="schedule" alt="" /></div>
             <div className="shade" />
             <header className="sec-head inner reveal">
-              <p className="eyebrow">{wedding.dateLabel}</p>
-              <h2 className="title">Order of the <em>Day</em></h2>
+              <Words k="schedule.eyebrow" className="eyebrow" />
+              <Words as="h2" k="schedule.title" className="title" />
               <div className="rule" />
             </header>
           </div>

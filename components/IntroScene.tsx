@@ -1,13 +1,11 @@
 "use client";
-import { preload } from "react-dom";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import { weekdayOf } from "@/lib/date";
 import Monogram from "./Monogram";
 import CoupleName from "./CoupleName";
 import SealBurst from "./SealBurst";
-import EnvButterflies from "./EnvButterflies";
-import { defaultWedding } from "@/lib/wedding";
+import { honoree, defaultWedding } from "@/lib/wedding";
 import { EnvelopeFront, EnvelopeLiner, FlapInner, FlapOuter, SealBody } from "./EnvelopeArt";
 import { BOUQUETS, bouquetSrc, fillOf, floraOf, floraScale, openingPalette } from "@/lib/opening";
 
@@ -29,21 +27,16 @@ const dust = Array.from({ length: 26 }, (_, i) => ({
   size: 2 + rand(i, 4) * 3.5, drift: Math.round((rand(i, 5) - 0.5) * 120), op: 0.3 + rand(i, 6) * 0.5,
 }));
 
-// Background collage: c1..c12 from scripts/optimize-images.mjs. Positions live in CSS (.c1 … .c12).
-// Captions are edited in the dashboard (opening.captions); only polaroids show one.
-const collage: { kind: "pola" | "print"; tape?: "l" | "r" }[] = [
-  { kind: "pola" }, { kind: "print", tape: "r" }, { kind: "pola" },
-  { kind: "print", tape: "l" }, { kind: "pola" }, { kind: "print" },
-  { kind: "pola", tape: "l" }, { kind: "pola" }, { kind: "print", tape: "r" },
-  { kind: "pola" }, { kind: "print" }, { kind: "pola" },
+// Bubbles released by the envelope once the flap opens: [left %, size px, delay s, climb s, drift px]
+const AIR: [number, number, number, number, number][] = [
+  [18, 14, 2.3, 3.4, -46], [28, 26, 2.6, 4.2, 30], [37, 10, 2.4, 3.0, -18], [45, 34, 2.9, 4.6, 24], [52, 16, 2.5, 3.6, -30],
+  [60, 22, 3.1, 4.0, 38], [68, 12, 2.7, 3.2, 20], [77, 28, 3.3, 4.4, 52], [33, 18, 3.6, 3.8, -40], [56, 12, 3.8, 3.2, 14], [71, 16, 4.1, 3.7, -22], [41, 20, 4.3, 4.1, 34],
 ];
-
 
 export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; guest?: string; onOpen: () => void; onView: () => void }) {
   const wedding = useWedding();
   const weekday = weekdayOf(wedding);
   const slots = wedding.photos.slots;
-  preload(wedding.monogramImage, { as: "image", fetchPriority: "high", crossOrigin: "anonymous" }); // the loading screen shows it first (masks load with CORS)
   const o = { ...defaultWedding.opening, ...wedding.opening };
   o.bouquet = bouquetSrc(o.bouquet, defaultWedding.opening.bouquet);
   const pal = useMemo(() => openingPalette(o.colors), [o.colors]);
@@ -68,7 +61,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
   const envRef = useRef<HTMLButtonElement>(null);
   const sealRef = useRef<HTMLSpanElement>(null);
 
-  // The scene waits (monogram on paper) until its lettering, seal, flowers and fonts have arrived, so it appears whole;
+  // The scene waits (monogram and name over the sea) until its lettering, seal, flowers and fonts have arrived, so it appears whole;
   // never longer than 4 seconds. Pictures still on their way after that stay hidden and fade in one by one.
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -82,11 +75,10 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
     const show = () => {
       if (!live) return;
       live = false;
-      sc.querySelectorAll<HTMLImageElement>(".cl img, .flora img, .env-deco img, .intro-names img").forEach((i) => {
+      sc.querySelectorAll<HTMLImageElement>(".flora img, .env-deco img, .intro-names img").forEach((i) => {
         if (i.complete) return;
-        const box = i.closest<HTMLElement>(".cl") ?? i;
-        box.dataset.wait = "1"; // a data attribute: React never touches it
-        arrived(i).then(() => { delete box.dataset.wait; });
+        i.dataset.wait = "1"; // a data attribute: React never touches it
+        arrived(i).then(() => { delete i.dataset.wait; });
       });
       setLoaded(true);
     };
@@ -94,6 +86,17 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
     Promise.all([...main, document.fonts?.ready.catch(() => {})]).then(show);
     const limit = setTimeout(show, 4000);
     return () => { live = false; clearTimeout(limit); };
+  }, []);
+
+  // React doesn't write the muted attribute, and phones only autoplay silent video: set it by hand and press play.
+  // Guests who ask for reduced motion keep the still picture.
+  const film = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = film.current;
+    if (!v) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); return; }
+    v.muted = true;
+    v.play().catch(() => {}); // low-power mode: the still stays
   }, []);
 
   const stageNow = useRef(stage);
@@ -179,19 +182,10 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
 
   return (
     <div ref={scene} className={`intro stage-${stage} ${loaded ? "" : "is-loading"}`} onPointerMove={onMove}>
-      <div className="intro-bg" />
-      <div className={`intro-load ${loaded ? "is-done" : ""}`} role="status" aria-label="Loading the invitation"><Monogram /><i /></div>
-
-      {/* photo collage on the "table" */}
-      <div className="collage" aria-hidden>
-        {collage.map((c, i) => (
-          <figure key={i} className={`cl ${c.kind} c${i + 1}`} style={{ animationDelay: `${0.05 + i * 0.07}s` }}>
-            <img src={wedding.photos.collage[i] ?? `/images/c${i + 1}.webp`} alt="" fetchPriority="low" decoding="async" />
-            {c.kind === "pola" && o.captions?.[i] && <figcaption>{o.captions[i]}</figcaption>}
-            {c.tape && <span className={`tape tape-${c.tape}`} />}
-          </figure>
-        ))}
+      <div className="intro-bg" style={{ backgroundImage: `url("${o.videoPoster}")` }}>
+        {o.video && <video ref={film} className="intro-film" src={o.video} poster={o.videoPoster} autoPlay muted loop playsInline preload="auto" disablePictureInPicture aria-hidden tabIndex={-1} />}
       </div>
+      <div className={`intro-load ${loaded ? "is-done" : ""}`} role="status" aria-label="Loading the invitation"><Monogram /><CoupleName onDark /><i /></div>
 
       <div className="intro-shade" />
       <div className="intro-linen" />
@@ -216,7 +210,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
       <div className="intro-content">
         <header className="intro-head">
           {o.eyebrow && <p className="intro-eyebrow">{o.eyebrow}</p>}
-          <h1 className="intro-names"><CoupleName /></h1>
+          <h1 className="intro-names"><CoupleName onDark /></h1>
           <p className="intro-date">{weekday} <i /> {wedding.dateLabel}</p>
         </header>
 
@@ -230,12 +224,12 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
               {/* full-width photo, monogram medallion pressed over its lower edge */}
               <span className="card-photo">
                 <img src={cardPhoto} alt="" fetchPriority="low" />
-                <span className="card-medal"><Monogram full /></span>
+                <span className="card-medal"><Monogram /></span>
               </span>
               <span className="card-body">
                 {o.invited && <span className="card-invited">{o.invited}</span>}
                 {o.to && <span className="card-to">{o.to}</span>}
-                <span className="card-names">{wedding.nameImage ? <CoupleName /> : <>{wedding.groom} <i>&amp;</i> {wedding.bride}</>}</span>
+                <span className="card-names">{wedding.nameImage ? <CoupleName /> : <>{honoree(wedding)}</>}</span>
                 {!wedding.page?.off?.includes("envelope/date") && <span className="card-when">
                   <span>{weekday.slice(0, 3)}</span>
                   <b>{Number(wedding.dateISO.slice(8, 10))}</b>
@@ -276,8 +270,12 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
             </span>
           )}
 
-          {/* butterflies in the motif colours that climb out of the envelope once the flap is open */}
-          <EnvButterflies fire={stage !== "closed"} envRef={envRef} />
+          {/* air bubbles that rise out of the envelope once the flap is open */}
+          {stage !== "closed" && <span className="env-air" aria-hidden>
+            {AIR.map(([x, size, delay, dur, drift], i) => (
+              <i key={i} style={{ left: `${x}%`, width: size, height: size, animationDelay: `${delay}s`, animationDuration: `${dur}s`, ["--drift" as string]: `${drift}px` }} />
+            ))}
+          </span>}
 
           <span className="env-pocket">
             <EnvelopeFront p={pal} fill={paper} />

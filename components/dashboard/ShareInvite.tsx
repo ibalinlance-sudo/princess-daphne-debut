@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { slugify, type Invite, type Wedding } from "@/lib/wedding";
+import { honoree, slugify, type Invite, type Wedding } from "@/lib/wedding";
 import { Icon, type IconName } from "./icons";
 
 export const inviteUrl = (origin: string, name: string) => `${origin}/?to=${slugify(name)}`;
 
 export function shareText(w: Wedding, i: Invite, url: string) {
-  const tpl = w.letter.shareMessage || "Hi {nickname}! {couple} have a special question for you:\n{link}";
+  const tpl = w.letter.shareMessage || "Hi {nickname}! {couple} has a special question for you:\n{link}";
   const vars: Record<string, string> = {
     nickname: i.nickname.trim() || i.name.trim().split(/\s+/)[0] || "",
-    name: i.name.trim(), role: i.role, couple: `${w.groom} & ${w.bride}`, link: url,
+    name: i.name.trim(), role: i.role, couple: `${honoree(w)}`, link: url,
   };
   const out = tpl.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
   return out.includes(url) ? out : `${out}\n${url}`;
@@ -81,7 +81,7 @@ export default function ShareInvite({ w, invite, origin, unsaved, onClose }: {
     { id: "instagram", label: "Instagram", icon: "instagram", run: () => copyThen("instagram", () =>
       launch("Instagram", "instagram://direct-inbox", "https://www.instagram.com/direct/inbox/")) },
     { id: "email", label: "Email", icon: "mail", run: () =>
-      void (window.location.href = `mailto:?subject=${enc(`A special question from ${w.groom} & ${w.bride}`)}&body=${enc(msg)}`) },
+      void (window.location.href = `mailto:?subject=${enc(`A special question from ${honoree(w)}`)}&body=${enc(msg)}`) },
     { id: "sms", label: "Text message", icon: "phone", run: () => void (window.location.href = `sms:${isIOS() ? "&" : "?"}body=${enc(msg)}`) },
     { id: "share", label: "More apps", icon: "more", hide: !canShare, run: shareSheet },
   ];

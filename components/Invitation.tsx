@@ -1,16 +1,20 @@
 "use client";
 import { useWedding } from "./WeddingProvider";
+import { honoreeFull } from "@/lib/wedding";
 import Monogram from "./Monogram";
+import SeaFilm from "./SeaFilm";
+import Words from "./Words";
 
-/** "With Grateful Hearts": a framed card with the monogram, the couple's full names, a flourish and the message. */
+/** "With Grateful Hearts": a framed card with the monogram, her full name, a flourish and the message. */
 export default function Invitation() {
   const wedding = useWedding();
   return (
     <section id="invitation" className="invite center">
+      <SeaFilm />
       <div className="invite-card narrow reveal">
-        <span className="invite-mono" aria-hidden><Monogram full /></span>
-        <p className="eyebrow">With Grateful Hearts</p>
-        <p className="invite-names">{wedding.groomFull} <span className="amp">&amp;</span> {wedding.brideFull}</p>
+        <span className="invite-mono" aria-hidden><Monogram /></span>
+        <Words k="invitation.eyebrow" className="eyebrow" />
+        <p className="invite-names">{honoreeFull(wedding)}</p>
         <span className="invite-orn" aria-hidden>
           <svg viewBox="0 0 160 14" fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round">
             <path d="M8 7 H64 M96 7 H152" />

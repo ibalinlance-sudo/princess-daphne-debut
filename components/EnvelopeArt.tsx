@@ -4,7 +4,7 @@ import Monogram from "./Monogram";
 import { FillPattern } from "./EnvelopePatterns";
 import type { EnvFill, OpeningPalette } from "@/lib/opening";
 
-const SHADOW = "#2c2e0b"; // deep moss: the envelope's fold and drop shadows
+const SHADOW = "#06283c"; // deep sea: the envelope's fold and drop shadows
 type P = { p: OpeningPalette };
 type F = P & { fill: EnvFill };
 
@@ -14,12 +14,12 @@ function PaperDefs({ id }: { id: string }) {
     <>
       <filter id={`grain-${id}`} x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="n" />
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.14  0 0 0 0 0.04  0 0 0 0.11 0" />
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.14  0 0 0 0 0.2  0 0 0 0.11 0" />
         <feComposite in2="SourceGraphic" operator="in" />
       </filter>
       <filter id={`mottle-${id}`} x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="3" seed="11" result="m" />
-        <feColorMatrix in="m" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.24  0 0 0 0 0.06  0 0 0 0.09 -0.02" />
+        <feColorMatrix in="m" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.2  0 0 0 0 0.3  0 0 0 0.09 -0.02" />
         <feComposite in2="SourceGraphic" operator="in" />
       </filter>
       {/* paper tooth lit from the top-left: tiny highlights and pits */}
@@ -167,7 +167,7 @@ function WaxSeal({ id, p }: P & { id: string }) {
           <stop offset="0" stopColor={p.waxIn1} /><stop offset="1" stopColor={p.waxIn2} />
         </radialGradient>
         <filter id={`waxShadow-${id}`} x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="1" dy="4" stdDeviation="3.5" floodColor="#3b0a14" floodOpacity=".55" />
+          <feDropShadow dx="1" dy="4" stdDeviation="3.5" floodColor="#06283c" floodOpacity=".55" />
         </filter>
       </defs>
       {/* irregular poured-wax edge */}
@@ -175,8 +175,8 @@ function WaxSeal({ id, p }: P & { id: string }) {
         d="M60 4 C 74 3, 82 9, 92 12 C 104 16, 109 26, 113 37 C 118 48, 116 58, 117 68 C 118 82, 111 92, 102 101 C 93 110, 82 115, 68 116 C 55 118, 44 117, 33 111 C 21 105, 12 97, 7 85 C 2 73, 3 62, 4 51 C 5 39, 10 27, 19 19 C 29 10, 44 5, 60 4 Z" />
       {/* stamped recess */}
       <circle cx="60" cy="60" r="38" fill={`url(#waxInner-${id})`} />
-      <circle cx="60" cy="60" r="38" fill="none" stroke="#47101b" strokeOpacity=".5" strokeWidth="2" />
-      <circle cx="60" cy="60" r="40.5" fill="none" stroke="#ced255" strokeOpacity=".32" strokeWidth="1.5" />
+      <circle cx="60" cy="60" r="38" fill="none" stroke="#5a430f" strokeOpacity=".5" strokeWidth="2" />
+      <circle cx="60" cy="60" r="40.5" fill="none" stroke="#f3dca0" strokeOpacity=".32" strokeWidth="1.5" />
       {/* glossy highlight */}
       <ellipse cx="40" cy="30" rx="16" ry="7" fill="#fff" fillOpacity=".16" transform="rotate(-30 40 30)" />
     </svg>
