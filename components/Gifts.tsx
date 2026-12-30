@@ -7,6 +7,29 @@ import { IconCopy, IconCheck } from "./Icons";
 import { useToast, copyText } from "./useToast";
 import SectionDeco from "./SectionDeco";
 
+// a line that starts with an emoji, dash or bullet is an item of the wish list
+const ITEM = /^\s*(\p{Extended_Pictographic}[\uFE0F\p{Emoji_Modifier}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?)*|[-•*])\s*(\S.*)$/u;
+type Block = { kind: "text"; text: string } | { kind: "list"; title: string; items: { mark: string; text: string }[] };
+
+/** Splits the dashboard's introduction into paragraphs and wish lists (two or more item lines, titled by the line just above). */
+function parseIntro(intro: string): Block[] {
+  const blocks: Block[] = [];
+  const lines = intro.split(/\r?\n/);
+  let text: string[] = [];
+  const flush = () => { const t = text.join("\n").trim(); if (t) blocks.push({ kind: "text", text: t }); text = []; };
+  for (let i = 0; i < lines.length; ) {
+    let end = i;
+    while (end < lines.length && ITEM.test(lines[end])) end++;
+    if (end - i < 2) { text.push(lines[i++]); continue; }
+    const title = text.pop()?.trim() ?? "";
+    flush();
+    blocks.push({ kind: "list", title, items: lines.slice(i, end).map((l) => { const m = l.match(ITEM)!; return { mark: m[1], text: m[2].trim() }; }) });
+    i = end;
+  }
+  flush();
+  return blocks;
+}
+
 export default function Gifts() {
   const wedding = useWedding();
   const say = useSay();
@@ -33,7 +56,14 @@ export default function Gifts() {
           <Words as="h2" k="gifts.title" className="title" />
           <div className="rule" />
         </header>
-        <p className="gifts-intro reveal d1">{intro}</p>
+        {parseIntro(intro).map((b, i) => b.kind === "text" ? <p key={i} className="gifts-intro reveal d1">{b.text}</p> : (
+          <div key={i} className="gift-list reveal d1">
+            {b.title && <h3>{b.title}</h3>}
+            <ul>
+              {b.items.map((it, k) => <li key={k}><span className="gift-list-mark" aria-hidden>{it.mark}</span><span>{it.text}</span></li>)}
+            </ul>
+          </div>
+        ))}
 
         {accounts.length > 1 && (
           <div className="gift-tabs reveal d2" role="tablist" aria-label="Gift accounts">

@@ -1689,7 +1689,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .ws-stack:focus-visible .ws-d0 { box-shadow: 0 0 0 3px #e9cf8c, 0 30px 60px rgba(0, 0, 0, .45); }
 /* every card carries its full text; moving between depths is a transition, never a remount */
 .ws-card {
-  grid-area: 1 / 1; position: relative; margin: 0; padding: 30px 30px 24px; height: 320px; display: flex; flex-direction: column; text-align: left;
+  grid-area: 1 / 1; position: relative; margin: 0; padding: 30px 30px 24px; height: 350px; display: flex; flex-direction: column; text-align: left;
   border-radius: 10px; overflow: hidden; color: var(--ink); user-select: none; -webkit-user-select: none;
   background-color: var(--ivory);
   background-image: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(201, 166, 84, .1));
@@ -1700,7 +1700,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .ws-card > :not(.ws-bar, .ws-watermark) { transition: opacity .45s var(--ease) .08s; }
 /* stationery details: a fine inset frame and the monogram watermarked into the paper */
 .ws-card::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(32, 110, 138, .16); border-radius: 6px; pointer-events: none; }
-.ws-watermark { position: absolute; z-index: 0; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-8deg); color: rgba(32, 110, 138, .07); pointer-events: none; }
+.ws-watermark { position: absolute; z-index: 0; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-8deg); opacity: .07; pointer-events: none; } /* the monogram is a full-colour image, so it is faded with opacity */
 .ws-watermark .monogram { font-size: 9.5rem; }
 .ws-card > .ws-mark, .ws-card > .ws-text, .ws-card > .ws-who { position: relative; z-index: 1; }
 .ws-d0 { z-index: 3; box-shadow: 0 30px 60px rgba(0, 0, 0, .45); cursor: grab; touch-action: pan-y; }
@@ -1725,10 +1725,10 @@ h1, h2, h3, h4, p { margin: 0; }
 /* fixed-height card: the message sits centred in the space left and its size is fitted in JS (see FitText) */
 .ws-text {
   flex: 1; min-height: 0; margin: 6px 0 0; display: flex; flex-direction: column; justify-content: center;
-  overflow: hidden; overflow-wrap: anywhere; font-family: var(--font-display); font-style: italic; font-size: 1.2rem; line-height: 1.5; color: #0b2c40;
+  overflow: hidden; overflow-wrap: anywhere; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.4rem; line-height: 1.45; color: #0b2c40;
 }
 .ws-text.is-scroll { justify-content: flex-start; overflow-y: auto; scrollbar-width: thin; }
-@media (max-width: 380px) { .ws-card { height: 340px; padding: 28px 24px 22px; } }
+@media (max-width: 380px) { .ws-card { height: 370px; padding: 28px 24px 22px; } }
 .ws-who { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(32, 110, 138, .18); font-size: .72rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--brown); }
 .ws-who > span:last-child { flex: 1; min-width: 0; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
 .ws-avatar { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--brown); color: var(--blush-soft); box-shadow: 0 0 0 2px var(--ivory), 0 0 0 3px rgba(204, 171, 95, .6); font-family: var(--font-display); font-size: .82rem; font-weight: 400; letter-spacing: .04em; }
@@ -1746,7 +1746,7 @@ h1, h2, h3, h4, p { margin: 0; }
   font: 600 .7rem var(--font-body); letter-spacing: .24em; text-transform: uppercase; transition: background .3s;
 }
 .wishes-cta:hover { background: #c49e44; }
-.wish-tip { margin-top: 12px; font-size: .72rem; font-style: italic; letter-spacing: .04em; color: rgba(235, 244, 247, .55); }
+.wish-tip { margin-top: 12px; font-size: .84rem; font-style: italic; letter-spacing: .04em; color: rgba(235, 244, 247, .85); }
 
 @media (prefers-reduced-motion: reduce) {
   .wd-rise, .ws-bar i, .ws-d0, .ws-d2 { animation: none; }
@@ -2200,7 +2200,21 @@ h1, h2, h3, h4, p { margin: 0; }
 /* ─── Gifts ─── */
 .gifts-script { font-family: var(--font-script); font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1.1; color: var(--olive-dark); }
 .gifts .title { margin-top: 2px; }
-.gifts-intro { white-space: pre-line; margin: 22px auto 0; max-width: 520px; font-family: var(--font-display); font-style: italic; font-size: clamp(.98rem, 3.6vw, 1.06rem); line-height: 1.9; color: var(--ink-soft); }
+.gifts-intro { white-space: pre-line; margin: 22px auto 0; max-width: 520px; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: clamp(1.12rem, 4.4vw, 1.25rem); line-height: 1.6; color: var(--ink); text-wrap: balance; }
+/* the wish list: a paper card, one ruled row per gift (two columns when there is room) */
+.gift-list { position: relative; max-width: 720px; margin: 28px auto 0; padding: 30px 26px 24px; text-align: left; border-radius: 12px; background: rgba(250, 253, 254, .94); border: 1px solid rgba(204, 171, 95, .5); box-shadow: 0 22px 44px -26px rgba(16, 72, 96, .5); }
+.gift-list::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(32, 110, 138, .14); border-radius: 7px; pointer-events: none; }
+.gift-list h3 { margin: 0 0 10px; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.2; color: var(--brown); }
+.gift-list ul { margin: 0; padding: 0; list-style: none; }
+.gift-list li { display: flex; align-items: baseline; gap: 12px; padding: 9px 4px; border-bottom: 1px solid rgba(32, 110, 138, .13); font-family: var(--font-display); font-weight: 600; font-size: 1.16rem; line-height: 1.35; color: var(--ink); }
+.gift-list li:last-child { border-bottom: 0; }
+.gift-list li > span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gift-list-mark { flex-shrink: 0; width: 1.3em; text-align: center; font-size: .95rem; }
+@media (min-width: 760px) {
+  .gift-list { padding: 36px 40px 30px; }
+  .gift-list ul { columns: 2; column-gap: 40px; }
+  .gift-list li { break-inside: avoid; }
+}
 .gift-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 30px auto 0; border: 1px solid rgba(204, 171, 95, .45); border-radius: 999px; background: rgba(255, 255, 255, .8); box-shadow: 0 6px 16px -10px rgba(32, 110, 138, .3); }
 .gift-tabs button { border: 0; background: none; min-width: 96px; padding: 10px 22px; border-radius: 999px; font: 600 .7rem var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: background .3s, color .3s; }
 .gift-tabs button.on { background: var(--brown); color: var(--cream); }

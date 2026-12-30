@@ -189,8 +189,8 @@ export default function Wishes() {
 }
 
 // Start size by length, then step down until the message fits the card's fixed text area.
-const startPx = (m: string) => (m.length <= 70 ? 21 : m.length <= 140 ? 19 : m.length <= 240 ? 17 : 16);
-const MIN_PX = 13;
+const startPx = (m: string) => (m.length <= 70 ? 26 : m.length <= 140 ? 23 : m.length <= 240 ? 21 : 19);
+const MIN_PX = 16;
 
 function FitText({ text }: { text: string }) {
   const ref = useRef<HTMLQuoteElement>(null);
